@@ -14,12 +14,8 @@ export const STATION_UI = {
   layers: { ar: 'الطبقات', en: 'Layers' },
   assembled: { ar: 'مجمّعة', en: 'Assembled' },
   openApp: { ar: 'تطبيق الفحص', en: 'Screening app' },
-  language: { ar: 'اللغة', en: 'Language' },
   view: { ar: 'طريقة العرض', en: 'View' },
-  hint: {
-    ar: 'اسحب للتدوير · مرّر للتكبير · اضغط على طبقة',
-    en: 'Drag to rotate · scroll to zoom · tap a layer',
-  },
+  hint: { ar: 'اسحب للتدوير · اضغط على طبقة', en: 'Drag to rotate · tap a layer' },
   loading: { ar: 'جارٍ تحميل النموذج ثلاثي الأبعاد…', en: 'Loading the 3D model…' },
   noWebgl: {
     ar: 'هذا المتصفح لا يدعم WebGL، لذلك لا يمكن عرض النموذج ثلاثي الأبعاد.',

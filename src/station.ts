@@ -55,7 +55,7 @@ async function start(): Promise<void> {
   loading.remove();
 
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const scene = new StationScene(requireElement('station-canvas'), reduceMotion, layers, environment);
+  const scene = new StationScene(requireElement('station-canvas'), requireElement('station-frame'), reduceMotion, layers, environment);
   const controller = new StationController(
     scene,
     {

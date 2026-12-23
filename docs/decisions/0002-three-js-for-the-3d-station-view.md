@@ -2,7 +2,7 @@
 
 **Status:** Proposed (to confirm with the team)
 
-**Date:** 2026-10-08 (decision 3 revised and decision 5 added 2026-10-09)
+**Date:** 2026-10-08 (decision 3 revised and decision 5 added 2026-10-09, decision 6 added 2026-12-24)
 
 **Authors:** Mohammed Alharbi
 
@@ -28,6 +28,7 @@ ADR-0001 set the stack as vanilla TypeScript in MVC with no UI framework. Browse
    - **Studio reflections.** `public/env/studio.exr` is the CC0 "studio_small_01" image (Greg Zaal, Poly Haven) that ships with Blender and lights the previews, about 100 kB. If it fails to load, the scene uses three.js's built-in RoomEnvironment.
    - **PBR Neutral tone mapping.** We tried AgX to match Blender, but on the web it dulled the PCB and greyed the white shell. Neutral keeps them true.
    - We left out real-time shadows and screen-space AO for now, to protect frame rate on phones.
+6. **The model fills the screen.** The canvas covers the whole page, and the bar and panel float over it. `StationScene` fits the model to the space they leave free. The canvas is as tall as the screen gets (`lvh`), so a phone's address bar doesn't resize it, and any resize is redrawn before the browser paints. A resize clears the canvas, so without that the page flickers.
 
 ---
 

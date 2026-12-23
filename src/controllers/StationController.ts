@@ -7,6 +7,7 @@ import {
   focusPart,
   isStationLayerId,
   isStationPartId,
+  layerOfPart,
   stepLayer,
   type StationLayerId,
   type StationPartId,
@@ -59,9 +60,10 @@ export class StationController {
   private update(next: Partial<StationViewState>): void {
     const before = this.state;
     this.state = { ...before, ...next };
+    // The panel goes first: its size decides how much room the model has.
+    this.render();
     if (this.state.focus !== before.focus) this.scene.setFocus(this.state.focus);
     if (this.state.exploded !== before.exploded) this.scene.setExploded(this.state.exploded);
-    this.render();
   }
 
   private render(): void {
@@ -73,6 +75,7 @@ export class StationController {
     morphChildren(this.el.top, renderStationTopBar(this.state));
     morphChildren(this.el.panel, renderStationPanel(this.state));
     this.el.hint.textContent = translate(STATION_UI.hint, language);
+    this.el.hint.hidden = this.state.focus !== null;
     this.scene.setLabels({
       layers: Object.fromEntries(STATION_LAYERS.map((id) => [id, translate(STATION_LAYER_COPY[id].name, language)])) as Record<StationLayerId, string>,
       parts: Object.fromEntries(
@@ -86,13 +89,19 @@ export class StationController {
     this.el.panel.querySelector<HTMLElement>('h1')?.focus({ preventScroll: true });
   }
 
+  /** Pressing the part already in focus goes back to its whole layer. */
+  private togglePart(part: StationPartId): void {
+    const isInFocus = this.state.focus?.part === part;
+    this.update({ focus: isInFocus ? focusLayer(layerOfPart(part)) : focusPart(part), exploded: true });
+  }
+
   private onClick(event: MouseEvent): void {
     const clicked = event.target as Element | null;
     const target = clicked?.closest<HTMLElement>('[data-action]');
     if (!target) return;
     const { action } = target.dataset;
     if (action === 'select-layer' && isStationLayerId(target.dataset.layer)) this.selectLayer(target.dataset.layer);
-    else if (action === 'select-part' && isStationPartId(target.dataset.part)) this.update({ focus: focusPart(target.dataset.part), exploded: true });
+    else if (action === 'select-part' && isStationPartId(target.dataset.part)) this.togglePart(target.dataset.part);
     else if (action === 'overview') this.update({ focus: null });
     else if (action === 'step') this.update({ focus: stepLayer(this.state.focus, target.dataset.step === '-1' ? -1 : 1), exploded: true });
     else if (action === 'set-exploded') this.update({ exploded: target.dataset.exploded === 'true', focus: null });

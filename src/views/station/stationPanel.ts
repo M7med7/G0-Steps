@@ -8,9 +8,6 @@ import { segmented } from '../components/segmented';
 import { ICONS } from '../icons';
 import { appHref } from '../links';
 
-/** The 3D page's copy is Arabic and English only. */
-const STATION_LANGUAGES: readonly Language[] = ['ar', 'en'];
-
 type Translate = (text: Bilingual, placeholders?: Readonly<Record<string, string | number>>) => string;
 
 const translator =
@@ -30,14 +27,9 @@ export function renderStationTopBar(state: StationViewState): string {
     action: 'set-exploded',
     field: 'exploded',
   });
-  const language = segmented({
-    label: t(STATION_UI.language),
-    options: STATION_LANGUAGES.map((value) => ({ value, label: LOCALE_META[value].nativeName })),
-    selected: state.language,
-    action: 'set-language',
-    field: 'language',
-  });
-  return `<a class="brand" href="${appHref(state.language)}"><img src="${logoUrl}" alt="" width="30" height="32"><b>FootGuard<span class="brand-arabic"> · خطاك</span></b></a>
+  const other: Language = state.language === 'ar' ? 'en' : 'ar';
+  const language = `<button type="button" class="language-button" data-action="set-language" data-language="${other}" lang="${other}">${ICONS.globe}${LOCALE_META[other].nativeName}</button>`;
+  return `<a class="brand" href="${appHref(state.language)}" aria-label="FootGuard · ${t(STATION_UI.openApp)}"><img src="${logoUrl}" alt="" width="30" height="32"><b>FootGuard<span class="brand-arabic"> · خطاك</span></b></a>
     <div class="topbar-center">${view}</div>
     <div class="topbar-actions">${language}<a class="button button-secondary" href="${appHref(state.language)}">${t(STATION_UI.openApp)}</a></div>`;
 }
@@ -62,16 +54,17 @@ function parts(t: Translate, { layer, part }: StationSelection): string {
     action: 'select-part',
     field: 'part',
   });
-  const detail = part ? `<p class="part-detail">${t(STATION_PART_COPY[part].detail)}</p>` : '';
-  return `<h2>${label}</h2>${picker}${detail}`;
+  return `<h2>${label}</h2>${picker}`;
 }
 
 function layerDetail(t: Translate, selection: StationSelection): string {
   const { name, detail } = STATION_LAYER_COPY[selection.layer];
-  return `<button type="button" class="link-button" data-action="overview">${ICONS.back}${t(STATION_UI.backToAll)}</button>
-    <p class="layer-count">${t(STATION_UI.layerCount, { n: layerNumber(selection.layer), total: STATION_LAYERS.length })}</p>
+  return `<div class="layer-bar">
+      <button type="button" class="link-button" data-action="overview">${ICONS.back}${t(STATION_UI.backToAll)}</button>
+      <p class="layer-count">${t(STATION_UI.layerCount, { n: layerNumber(selection.layer), total: STATION_LAYERS.length })}</p>
+    </div>
     <h1 tabindex="-1">${t(name)}</h1>
-    <p class="lede">${t(detail)}</p>
+    <p class="lede">${t(selection.part ? STATION_PART_COPY[selection.part].detail : detail)}</p>
     ${parts(t, selection)}
     <div class="layer-steps">
       <button type="button" class="button button-secondary" data-action="step" data-step="-1">${t(STATION_UI.previous)}</button>
