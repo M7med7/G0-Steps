@@ -2,7 +2,7 @@
   "name": "footguard-hajj",
   "private": true,
   "version": "0.1.0",
-  "description": "Preventive foot-screening station for Hajj pilgrims: screening app prototype.",
+  "description": "Preventive foot-screening station for Hajj and Umrah pilgrims.",
   "type": "module",
   "scripts": {
     "dev": "vite",

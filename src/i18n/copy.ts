@@ -1,92 +1,52 @@
 import type { ExamGroup } from '../models/questions';
-import type { ActionCategory, ExamKey, Sex } from '../models/types';
+import type { ActionCategory, DeviceStatus, ExamKey, SensorMode, Sex } from '../models/types';
 import type { Bilingual } from './translate';
 
 /*
- * Staff-facing copy: the card scan, the volunteer's exam, the clinical report and the volunteer list.
+ * Staff-facing copy: the card scan, the volunteer's exam, the clinical report, the volunteer list and station setup.
  * Staff read Arabic or English. Everything a pilgrim reads lives in i18n/locales in every pilgrim language.
  */
 
 export const UI = {
-  simulated: { ar: 'بيانات تجريبية', en: 'Simulated data' },
-  liveSensors: { ar: 'مستشعرات حية', en: 'Live sensors' },
-  staffLanguageNote: {
-    ar: 'شاشات المتطوع والطبيب بالعربية أو الإنجليزية. يختار الحاج من {count} لغة عند استلام المحطة.',
-    en: 'Volunteer and clinician screens are in Arabic or English. The pilgrim picks from {count} languages at handover.',
-  },
-  platformOffline: { ar: 'المنصة غير متصلة', en: 'Platform not connected' },
-
   identifyTitle: { ar: 'امسح بطاقة الحاج', en: "Scan the pilgrim's card" },
-  identifyLede: {
-    ar: 'مرّر باركود البطاقة أمام الماسح. يظهر الاسم والعمر والجنس والجنسية لهذا الفحص فقط، ولا يُحفظ شيء.',
-    en: "Hold the card's barcode to the scanner. Name, age, sex and nationality show for this screening only; nothing is saved.",
-  },
+  identifyLede: { ar: 'مرّر الباركود أمام الماسح، أو اكتب رمز البطاقة.', en: 'Hold the barcode to the scanner, or type the card code.' },
   cardField: { ar: 'رمز البطاقة', en: 'Card code' },
-  cardPlaceholder: { ar: 'بانتظار الماسح…', en: 'Waiting for the scanner…' },
   lookUp: { ar: 'بحث', en: 'Look up' },
-  sampleCards: { ar: 'بطاقات تجريبية', en: 'Sample cards' },
+  choosePilgrim: { ar: 'اختر من القائمة', en: 'Choose from the list' },
+  pilgrims: { ar: 'الحجاج', en: 'Pilgrims' },
   noCard: { ar: 'متابعة بلا بطاقة', en: 'Continue without a card' },
   cardEmpty: { ar: 'لم يصل رمز من الماسح. امسح البطاقة مرة أخرى.', en: 'No code came from the scanner. Scan the card again.' },
   cardUnknown: {
-    ar: 'لم نتعرف على هذه البطاقة. جرّب بطاقة تجريبية أو تابع بلا بطاقة.',
-    en: "This card wasn't recognised. Try a sample card, or continue without one.",
+    ar: 'لم نتعرف على هذه البطاقة. امسحها مرة أخرى أو تابع بلا بطاقة.',
+    en: "This card wasn't recognised. Scan it again, or continue without a card.",
   },
-  prepHint: {
-    ar: 'اطلب من الحاج خلع الحذاء والجوارب والجلوس قليلًا قبل الفحص.',
-    en: 'Ask the pilgrim to take off shoes and socks and sit briefly before the exam.',
-  },
-  exploreStation: { ar: 'استكشف مكونات المحطة', en: 'Explore inside the station' },
-
-  pilgrim: { ar: 'الحاج', en: 'Pilgrim' },
-  age: { ar: 'العمر', en: 'Age' },
-  sex: { ar: 'الجنس', en: 'Sex' },
-  nationality: { ar: 'الجنسية', en: 'Nationality' },
-  screenLanguage: { ar: 'لغة الشاشة', en: 'Screen language' },
   anonymous: { ar: 'بلا بطاقة', en: 'No card' },
 
   examTitle: { ar: 'افحص القدمين', en: 'Examine both feet' },
-  examLede: {
-    ar: 'الفحص أولًا ثم القياس. سجّل ما تجده، ويمكنك اختيار «غير متأكد».',
-    en: 'Examine first, then measure. Record what you find; "Not sure" is allowed.',
-  },
-  examNote: {
-    ar: 'قراءات الحرارة والضغط وحدها لا تستبعد اعتلال الأعصاب أو ضعف التروية.',
-    en: 'Temperature and pressure alone cannot rule out nerve damage or poor circulation.',
-  },
   examRemaining: { ar: 'بنود لم تُسجّل: {n}', en: 'Not recorded yet: {n}' },
   examDone: { ar: 'سُجّلت كل البنود', en: 'Every item recorded' },
   examContinue: { ar: 'سلّم المحطة للحاج', en: 'Hand over to the pilgrim' },
-  examUrgent: { ar: 'عاجل: أوقف القياس وافتح التقرير', en: 'Urgent: stop testing, open the report' },
-  whichFoot: { ar: 'أي قدم؟', en: 'Which foot?' },
+  examUrgent: { ar: 'عاجل: أوقف القياس وافتح النتيجة', en: 'Urgent: stop and open the result' },
 
   doctorTitle: { ar: 'التقرير السريري', en: 'Clinical report' },
   doctorLede: { ar: 'دعم قرار للفحص الوقائي، وليس تشخيصًا.', en: 'Decision support for preventive screening, not a diagnosis.' },
-  provisional: {
-    ar: 'فئات تعامل مقترحة من الفريق، تحتاج مراجعة سريرية وتحققًا مستقبليًا، ولا تمثل احتمالات إصابة.',
-    en: 'Proposed action categories from the team sheet. They need clinical review and prospective validation, and are not injury probabilities.',
-  },
   criteria: { ar: 'المعايير', en: 'Criteria' },
   actionRequired: { ar: 'الإجراء المطلوب', en: 'Action required' },
   whyThisCategory: { ar: 'سبب التصنيف', en: 'Why this category' },
-  illustrativeRule: { ar: 'توضيحية', en: 'illustrative' },
   examFindings: { ar: 'نتائج الفحص', en: 'Exam findings' },
   pilgrimAnswers: { ar: 'إجابات الحاج', en: "Pilgrim's answers" },
   answeredIn: { ar: 'أجاب بلغة: {language}', en: 'Answered in {language}' },
   notRecorded: { ar: 'لم يُسجَّل', en: 'Not recorded' },
   nothingFound: { ar: 'لا توجد نتائج إيجابية', en: 'No positive findings' },
-  dataSources: { ar: 'مصادر البيانات', en: 'Data sources' },
-  sourcePreset: { ar: 'سيناريو جاهز · بيانات تجريبية', en: 'Preset scenario · simulated' },
-  sourceFake: { ar: 'جهاز ESP32 تجريبي · بيانات تجريبية', en: 'Fake ESP32 · simulated' },
-  sourceEsp32: { ar: 'منصة ESP32 · قراءة حية', en: 'ESP32 platform · live reading' },
-  capturedAt: { ar: 'وقت القراءة {time}', en: 'Captured {time}' },
+  capturedAt: { ar: 'وقت القراءة {time}', en: 'Reading taken at {time}' },
   testingStopped: { ar: 'أُوقف القياس بسبب علامة عاجلة', en: 'Device testing stopped for an urgent finding' },
   noReading: { ar: 'لا توجد قراءة ضغط', en: 'No pressure reading' },
   zoneLoads: { ar: 'الحمل النسبي لكل منطقة', en: 'Relative load by zone' },
   colZone: { ar: 'المنطقة', en: 'Zone' },
   colGap: { ar: 'الفرق', en: 'Gap' },
   loadNote: {
-    ar: 'نسبة من ضغطة المعايرة لكل مستشعر، وليست قياس ضغط بالكيلوباسكال.',
-    en: "Share of each sensor's calibration press, not a pressure measurement in kPa.",
+    ar: 'نسبة من ضغطة المعايرة لكل مستشعر، وليست قياس ضغط بالكيلوباسكال. ولا تكفي وحدها لاستبعاد اعتلال الأعصاب أو ضعف التروية.',
+    en: "Share of each sensor's calibration press, not a pressure measurement in kPa. On its own it cannot rule out nerve damage or poor circulation.",
   },
 
   todaysScreenings: { ar: 'فحوصات اليوم', en: "Today's screenings" },
@@ -100,7 +60,40 @@ export const UI = {
   colAreas: { ar: 'المناطق المحددة', en: 'Marked areas' },
   colReferral: { ar: 'تحويل', en: 'Referral' },
   thisScreening: { ar: 'هذا الفحص', en: 'This screening' },
+
+  stationSetup: { ar: 'إعداد المحطة', en: 'Station setup' },
+  readingSource: { ar: 'مصدر القراءة', en: 'Reading source' },
+  runCase: { ar: 'تشغيل حالة', en: 'Run a case' },
+  platform: { ar: 'منصة الضغط', en: 'Pressure platform' },
+  connect: { ar: 'اتصال', en: 'Connect' },
+  disconnect: { ar: 'قطع الاتصال', en: 'Disconnect' },
+  calibration: { ar: 'المعايرة', en: 'Calibration' },
+  recordZero: { ar: '1. المنصة فارغة', en: '1. Empty platform' },
+  recordReference: { ar: '2. الوزن المرجعي', en: '2. Reference weight' },
+  recordingZero: { ar: 'جارٍ التسجيل… أبقِ المنصة فارغة.', en: 'Recording… keep the platform empty.' },
+  recordingReference: {
+    ar: 'اضغط على كل مستشعر من الثمانية بالوزن المرجعي خلال 12 ثانية.',
+    en: 'Press each of the 8 sensors with the reference weight within 12 seconds.',
+  },
+  calibrated: { ar: 'تمت المعايرة.', en: 'Calibrated.' },
+  zeroOnly: { ar: 'سُجّلت المنصة فارغة. بقي الوزن المرجعي.', en: 'Empty platform recorded. The reference weight is next.' },
+  notCalibrated: { ar: 'لم تتم المعايرة بعد.', en: 'Not calibrated yet.' },
+  weakSensors: { ar: 'مستشعرات لم تستجب: {sensors}', en: 'Sensors that did not respond: {sensors}' },
 } as const satisfies Record<string, Bilingual>;
+
+export const SENSOR_MODE_COPY: Readonly<Record<SensorMode, Bilingual>> = {
+  preset: { ar: 'حالة جاهزة', en: 'Sample case' },
+  fakeDevice: { ar: 'إشارة اختبار', en: 'Test signal' },
+  esp32: { ar: 'منصة USB', en: 'USB platform' },
+};
+
+export const DEVICE_STATUS_COPY: Readonly<Record<DeviceStatus, Bilingual>> = {
+  disconnected: { ar: 'غير متصلة', en: 'Not connected' },
+  connecting: { ar: 'جارٍ الاتصال…', en: 'Connecting…' },
+  connected: { ar: 'متصلة', en: 'Connected' },
+  unsupported: { ar: 'تحتاج متصفح Chrome أو Edge على حاسوب', en: 'Needs Chrome or Edge on a computer' },
+  error: { ar: 'انقطع الاتصال. افحص الكيبل ثم اتصل مجددًا', en: 'Connection lost. Check the cable and connect again' },
+};
 
 export const SEX_NAMES: Readonly<Record<Sex, Bilingual>> = {
   male: { ar: 'ذكر', en: 'Male' },
@@ -131,8 +124,11 @@ export const NATIONALITY_NAMES: Readonly<Record<string, Bilingual>> = {
 
 export const EXAM_GROUP_COPY: Readonly<Record<ExamGroup, { readonly title: Bilingual; readonly note: Bilingual }>> = {
   inspect: {
-    title: { ar: 'افحص القدمين بالنظر', en: 'Inspect both feet' },
-    note: { ar: 'الجروح والبثور والثفن والتشوه والاحمرار والتورم.', en: 'Wounds, blisters, callus, deformity, redness and swelling.' },
+    title: { ar: 'الفحص بالنظر', en: 'Look at the skin' },
+    note: {
+      ar: 'اطلب من الحاج خلع الحذاء والجوارب والجلوس قليلًا، ثم سجّل ما تراه.',
+      en: 'Ask the pilgrim to take off shoes and socks and sit briefly, then record what you see.',
+    },
   },
   essential: {
     title: { ar: 'الإحساس والتروية', en: 'Sensation and circulation' },
@@ -204,7 +200,7 @@ export const CATEGORY_COPY: Readonly<Record<ActionCategory, CategoryCopy>> = {
     },
   },
   urgent: {
-    title: { ar: 'إحالة عاجلة تتجاوز التصنيف', en: 'Urgent override' },
+    title: { ar: 'حالة عاجلة', en: 'Urgent' },
     criteria: {
       ar: 'علامات عدوى منتشرة أو أعراض عامة؛ أو قدم ساخنة وحمراء ومتورمة لدى شخص لديه اعتلال أعصاب؛ أو قدم باردة وشاحبة فجأة؛ أو إصابة شديدة أو تعذر تحمل الوزن.',
       en: 'Spreading infection or systemic illness; new hot, red, swollen neuropathic foot; sudden cold or pale foot; significant trauma or inability to bear weight.',

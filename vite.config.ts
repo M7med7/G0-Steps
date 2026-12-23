@@ -6,13 +6,13 @@ export default defineConfig({
   base: './',
   build: {
     target: 'es2022',
-    // three.js and its glTF and EXR loaders are most of the 3D page's bundle (about 200 kB gzipped). They load only on device.html.
+    // three.js and its glTF and EXR loaders are most of the 3D page's bundle (about 200 kB gzipped). They load only on station.html.
     chunkSizeWarningLimit: 800,
     rolldownOptions: {
       // Two pages: the screening app and the 3D view of the station.
       input: {
         main: fileURLToPath(new URL('./index.html', import.meta.url)),
-        device: fileURLToPath(new URL('./device.html', import.meta.url)),
+        station: fileURLToPath(new URL('./station.html', import.meta.url)),
       },
     },
   },

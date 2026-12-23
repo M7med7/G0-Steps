@@ -5,7 +5,7 @@
  */
 import type { Foot, PressureMap, Zone } from './types';
 
-/** Highest value of the ESP32-S3's 12-bit ADC. */
+/** Highest value of the ESP32's 12-bit ADC (the classic ESP32 and the S3 both read 0–4095). */
 export const ADC_MAX = 4095;
 
 /** The order the firmware sends the 8 sensors in. It must match SENSOR_PINS in the firmware. */

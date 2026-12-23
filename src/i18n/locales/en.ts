@@ -1,7 +1,6 @@
 import type { LocaleStrings } from './types';
 
 export const en: LocaleStrings = {
-  brandSub: 'Preventive foot screening',
   steps: { identify: 'Card', exam: 'Exam', questions: 'Questions', scan: 'Scan', result: 'Result' },
 
   yes: 'Yes',
@@ -12,6 +11,7 @@ export const en: LocaleStrings = {
   rightShort: 'Right',
   back: 'Back',
   next: 'Next',
+  close: 'Close',
   whichFoot: 'Which foot?',
   whyWeAsk: 'Why we ask',
   yourAnswers: 'Your answers',
@@ -82,15 +82,9 @@ export const en: LocaleStrings = {
 
   scanTitle: 'Stand still on the platform',
   scanLede: 'Place each foot on its outline and keep still until the scan finishes.',
-  scanReading: 'Reading sensors… {k} of {total}',
   scanRecording: 'Recording, keep still…',
   scanComplete: 'Scan complete',
-  sensorPressure: 'Foot pressure · 8 sensors',
-  sensorThermal: 'Thermal camera',
-  sensorCamera: 'Foot camera',
-  notConnected: 'Not connected in prototype',
   showResult: 'Show result',
-  skipWait: 'Skip wait',
   retry: 'Try again',
   sensorErrors: {
     readFailed: "Couldn't read the sensors. Check the platform connection and try again.",
@@ -103,7 +97,7 @@ export const en: LocaleStrings = {
     low: { title: 'Low concern', summary: 'Your feet look fine today. Keep up daily foot care.' },
     moderate: { title: 'Moderate concern', summary: 'Some signs need attention. Follow the advice below, and come back if they get worse.' },
     high: { title: 'High concern', summary: 'Please see the medical team today.' },
-    urgent: { title: 'Urgent override', summary: 'You need medical care now. The volunteer will take you.' },
+    urgent: { title: 'Urgent', summary: 'You need medical care now. The volunteer will take you.' },
     incomplete: { title: 'Incomplete assessment', summary: 'We could not finish your check. The volunteer will complete or repeat it.' },
   },
   recommendations: {
@@ -122,7 +116,8 @@ export const en: LocaleStrings = {
   urgentAlert: 'Urgent: stop here. The volunteer will arrange medical care now',
   qrNote: 'Scan to keep your result. It holds no personal data.',
   qrLabel: 'Result QR code',
-  provisional: 'Proposed categories, not yet clinically validated',
+  details: 'Details',
+  moreAdvice: 'More advice',
   markedAreas: 'Marked areas',
   noMarkedAreas: 'No high-pressure areas',
   notMeasured: 'Not measured: the scan was stopped for urgent care',

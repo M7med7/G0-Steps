@@ -2,7 +2,6 @@ import type { LocaleStrings } from './types';
 
 /** Draft translation: needs review by a native speaker before use with pilgrims. */
 export const bn: LocaleStrings = {
-  brandSub: 'পায়ের প্রতিরোধমূলক পরীক্ষা',
   steps: { identify: 'কার্ড', exam: 'পরীক্ষা', questions: 'প্রশ্ন', scan: 'পরিমাপ', result: 'ফলাফল' },
 
   yes: 'হ্যাঁ',
@@ -13,6 +12,7 @@ export const bn: LocaleStrings = {
   rightShort: 'ডান',
   back: 'পেছনে',
   next: 'পরবর্তী',
+  close: 'বন্ধ করুন',
   whichFoot: 'কোন পা?',
   whyWeAsk: 'কেন জিজ্ঞাসা করি',
   yourAnswers: 'আপনার উত্তর',
@@ -83,15 +83,9 @@ export const bn: LocaleStrings = {
 
   scanTitle: 'প্ল্যাটফর্মে স্থির হয়ে দাঁড়ান',
   scanLede: 'প্রতিটি পা তার চিহ্নের ওপর রাখুন এবং পরিমাপ শেষ না হওয়া পর্যন্ত নড়বেন না।',
-  scanReading: 'সেন্সর পড়া হচ্ছে… {k} / {total}',
   scanRecording: 'রেকর্ড হচ্ছে, স্থির থাকুন…',
   scanComplete: 'পরিমাপ সম্পন্ন',
-  sensorPressure: 'পায়ের চাপ · ৮টি সেন্সর',
-  sensorThermal: 'থার্মাল ক্যামেরা',
-  sensorCamera: 'পায়ের ক্যামেরা',
-  notConnected: 'নমুনা সংস্করণে যুক্ত নয়',
   showResult: 'ফলাফল দেখুন',
-  skipWait: 'অপেক্ষা বাদ দিন',
   retry: 'আবার চেষ্টা করুন',
   sensorErrors: {
     readFailed: 'সেন্সর পড়া যায়নি। প্ল্যাটফর্মের সংযোগ দেখে আবার চেষ্টা করুন।',
@@ -123,7 +117,8 @@ export const bn: LocaleStrings = {
   urgentAlert: 'জরুরি: এখানেই থামুন। স্বেচ্ছাসেবক এখনই চিকিৎসার ব্যবস্থা করবেন',
   qrNote: 'ফলাফল রাখতে কোডটি স্ক্যান করুন। এতে কোনো ব্যক্তিগত তথ্য নেই।',
   qrLabel: 'ফলাফলের QR কোড',
-  provisional: 'প্রস্তাবিত শ্রেণি, এখনো চিকিৎসাগতভাবে যাচাই হয়নি',
+  details: 'বিস্তারিত',
+  moreAdvice: 'আরও পরামর্শ',
   markedAreas: 'চিহ্নিত অংশ',
   noMarkedAreas: 'উচ্চ চাপের কোনো অংশ নেই',
   notMeasured: 'মাপা হয়নি: জরুরি চিকিৎসার জন্য পরিমাপ থামানো হয়েছে',

@@ -10,7 +10,7 @@
 
 ## Context
 
-The pressure hardware is the only scanning hardware bought so far: an ESP32-S3-N16R8 and 8× FSR402. The MVP needs real pressure readings to reach the app. The team also wants to show two things now, before the hardware is wired:
+The pressure hardware is the only scanning hardware bought so far: an ESP32-S3-N16R8 and 8× FSR402. (Update 2026-11-11: the boards ordered for the build are classic ESP32s, a Freenove ESP32 WROOM board and a Freenove ESP32 camera board. The firmware now picks its pins per chip, and on a classic ESP32 the two heel sensors use ADC2 pins, so the Wi-Fi alternative below would need an external ADC.) The MVP needs real pressure readings to reach the app. The team also wants to show two things now, before the hardware is wired:
 - how the system works end to end
 - what the pilgrim sees versus what a doctor sees
 
@@ -32,16 +32,16 @@ Implementation-plan open question 3 (compute platform) is still open. For now th
    - **Load:** `(raw − zero) / (reference − zero)`, clamped to 0–1. It's relative load, never kPa (STANDARDS hard rule 5).
    - The calibration is stored in the browser's `localStorage`. It holds sensor numbers only, never personal data.
 4. **A scan is a 4-second recording**, averaged per sensor. Fewer than 10 frames counts as "no data". A total load below 0.5 counts as "no feet". Each of these failures gets its own message.
-5. **There are three sensor sources**, picked in the Demo drawer:
-   - **Preset** scenarios (the original demo).
-   - **Fake ESP32:** prints the same text lines as the firmware, with noise, and runs them through the same parser and calibration.
-   - **ESP32 (USB).**
-   Everything except a connected real board is labelled "Simulated data". The "Live sensors" badge appears only while the board is connected.
+5. **There are three sensor sources**, picked in Station setup:
+   - **Sample case:** the preset scenarios.
+   - **Test signal:** prints the same text lines as the firmware, with noise, and runs them through the same parser and calibration.
+   - **USB platform:** the real ESP32.
+   The on-screen data labels were removed by ADR-0005.
 6. **Two result views:** what the pilgrim sees (`result`) and what the doctor sees (`doctor`). The doctor view shows:
    - the rules that fired
    - the six answers
    - every zone's load and the left/right gap
-   - the data sources, with thermal and camera marked not connected
+   - when the reading was taken
    It uses screening wording, not diagnosis.
 
 ---

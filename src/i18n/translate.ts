@@ -6,8 +6,6 @@ export interface Bilingual {
   readonly en: string;
 }
 
-export const otherLanguage = (language: Language): Language => (language === 'ar' ? 'en' : 'ar');
-
 export const directionOf = (language: Language): 'rtl' | 'ltr' => (language === 'ar' ? 'rtl' : 'ltr');
 
 /** Picks one language and fills {placeholders}. */

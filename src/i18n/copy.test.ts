@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { DEVICE_LAYERS, LAYER_PARTS } from '../models/deviceLayers';
+import { STATION_LAYERS, LAYER_PARTS } from '../models/stationLayers';
 import { NATIONALITY_LOCALE, SAMPLE_CARDS } from '../models/pilgrimCards';
 import { EXAM_GROUPS, EXAM_KEYS } from '../models/questions';
 import { RULES } from '../models/rules';
 import { ACTION_CATEGORIES, LOCALES } from '../models/types';
 import { CATEGORY_COPY, EXAM_COPY, EXAM_GROUP_COPY, NATIONALITY_NAMES, RULE_COPY, SEX_NAMES, UI } from './copy';
-import { DEVICE_LAYER_COPY, DEVICE_PART_COPY, DEVICE_UI } from './deviceCopy';
+import { STATION_LAYER_COPY, STATION_PART_COPY, STATION_UI } from './stationCopy';
 import { fill, LOCALE_META, LOCALE_STRINGS } from './locales';
 import { translate, type Bilingual } from './translate';
 
@@ -34,7 +34,7 @@ const placeholders = (s: string): string => [...s.matchAll(/\{(\w+)\}/g)].map((m
 describe('staff copy', () => {
   const all: [string, Bilingual][] = [];
   collectBilingual(
-    { UI, SEX_NAMES, NATIONALITY_NAMES, EXAM_GROUP_COPY, EXAM_COPY, CATEGORY_COPY, RULE_COPY, DEVICE_UI, DEVICE_LAYER_COPY, DEVICE_PART_COPY },
+    { UI, SEX_NAMES, NATIONALITY_NAMES, EXAM_GROUP_COPY, EXAM_COPY, CATEGORY_COPY, RULE_COPY, STATION_UI, STATION_LAYER_COPY, STATION_PART_COPY },
     'copy',
     all,
   );
@@ -57,9 +57,9 @@ describe('staff copy', () => {
     RULES.forEach((rule) => expect(RULE_COPY[rule.id], rule.id).toBeDefined());
     Object.keys(NATIONALITY_LOCALE).forEach((code) => expect(NATIONALITY_NAMES[code], code).toBeDefined());
     SAMPLE_CARDS.forEach((card) => expect(NATIONALITY_LOCALE[card.nationality], card.cardId).toBeDefined());
-    DEVICE_LAYERS.forEach((layer) => {
-      expect(DEVICE_LAYER_COPY[layer]).toBeDefined();
-      LAYER_PARTS[layer].forEach((part) => expect(DEVICE_PART_COPY[part]).toBeDefined());
+    STATION_LAYERS.forEach((layer) => {
+      expect(STATION_LAYER_COPY[layer]).toBeDefined();
+      LAYER_PARTS[layer].forEach((part) => expect(STATION_PART_COPY[part]).toBeDefined());
     });
   });
 

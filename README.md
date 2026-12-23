@@ -1,71 +1,64 @@
-# FootGuard Hajj
+# FootGuard Hajj · خطاك
 
-Software for a preventive foot-screening station for Hajj and Umrah pilgrims. A medical volunteer scans the pilgrim's card and examines both feet; the pilgrim then answers ten questions in their own language (11 languages) and stands on a pressure platform. The station shows a foot map, one of five proposed action categories (low, moderate, high, urgent, incomplete), advice, and the action the volunteer should take (see `docs/decisions/0004-volunteer-exam-action-categories-and-languages.md`).
+FootGuard is a preventive foot-screening station for Hajj and Umrah pilgrims, designed by team STEPS (خطاك).
 
-This repository holds the screening app prototype. Sensor readings are simulated for now. The hardware (ESP32-S3 with 8 FSR402 pressure sensors) will be connected in a later sprint.
+Pilgrims walk long distances on hot ground, and small foot problems turn into injuries that stop them from completing their rituals. The risk is highest for pilgrims who are elderly, have diabetes, or have been injured before. FootGuard finds that risk early: a short check at the station, clear advice for the pilgrim, and a referral to the medical team when one is needed.
 
-## Run it
+FootGuard is a screening tool. It reports a level of concern and the next step. It does not diagnose or treat.
 
-Requires Node 20.19+ or 22.12+.
+## How a screening works
 
-```bash
-npm install
-npm run dev        # http://localhost:5173
-```
+1. **Card.** The volunteer scans the pilgrim's card.
+2. **Exam.** The volunteer looks at both feet, checks sensation and circulation, and checks for urgent signs.
+3. **Questions.** The pilgrim answers ten short questions on the screen, in one of 11 languages.
+4. **Scan.** The pilgrim stands on the platform while eight pressure sensors, four under each foot, read how the load is shared.
+5. **Result.** The pilgrim sees one clear result with simple advice and a QR code to keep.
 
-The app fills the window like the real kiosk would. You can link to a screen directly, for example `#result`.
+An urgent sign stops the screening at any point and sends the pilgrim straight to medical care.
 
-**Language.** The globe button in the top bar lists the languages for the current screen: 11 on the pilgrim's screens, Arabic and English on the staff screens and the 3D page.
+## Results
 
-**Platform controls.** The small round button in the bottom corner opens the team's drawer: load a simulated scenario and pick where pressure comes from:
-- **Preset:** the low, moderate, high and urgent simulated scenarios.
-- **Fake ESP32:** a stand-in that streams the board's real data format through the same code, so you can watch a live scan without hardware.
-- **ESP32 (USB):** the real platform over a cable, in Chrome or Edge.
+| Result | What happens next |
+| --- | --- |
+| Low concern | General foot-care advice |
+| Moderate concern | Reduce friction and load, protect the skin, reassess if it continues |
+| High concern | Priority review by a clinician |
+| Urgent | Medical care now, with no scan |
+| Incomplete assessment | Finish the missing checks before deciding |
 
-After a scan, the tabs at the top switch between what the pilgrim sees and what the doctor sees. Wiring, upload and calibration steps are in [`firmware/footguard-esp32/README.md`](firmware/footguard-esp32/README.md).
+Each screening can be read three ways: the **pilgrim's view**, a **clinical report** with the reasons behind the result, and the **volunteer's list** of the day's screenings.
 
-`device.html` (http://localhost:5173/device.html) is an interactive 3D exploded view of the station's eight layers, built with Three.js. The app links to it from the card-scan screen ("Explore inside the station") and from the top bar on the result screens, and it opens in the same language. Pick a layer in the list, on its label or in the model, and the camera moves in on it. The camera layer also lets you zoom in on each camera.
+## The station
 
-The station model is built in Blender from a script, `tools/blender/build_station.py`. To change it, edit the script, then rebuild and compress it (needs Blender 5.2):
+The station is a platform of eight layers: a transparent top, a camera layer, insulation, the circuit board, an inner frame, supports, the pressure sensors and an outer shell. The website includes an interactive 3D view of every layer.
 
-```bash
-/Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup \
-  --python tools/blender/build_station.py -- --out /tmp/station --export --render
-npx @gltf-transform/cli@4 webp /tmp/station/station-raw.glb /tmp/station/station-webp.glb
-npx @gltf-transform/cli@4 meshopt /tmp/station/station-webp.glb public/models/station.glb
-```
+- **Pressure:** eight FSR402 sensors read by an ESP32 board over USB. Each sensor covers one region of the foot and reports relative load.
+- **Thermal and camera:** planned for a later stage, using an MLX90640 thermal array and an ESP32 camera board.
 
-`--export` also bakes each layer's ambient occlusion in Cycles (about 30 seconds on a recent Mac), and `--render` writes preview images to `/tmp/station`. Reflections on the page come from `public/env/studio.exr`, the CC0 "studio_small_01" image by Greg Zaal (Poly Haven) that ships with Blender. Keep the layer names in the script the same as the ids in `src/models/deviceLayers.ts`; the page checks them and falls back to the built-in model if one is missing.
+The hardware is being built alongside this software. Until the platform is connected, the app runs on prepared sample cases, chosen in **Station setup**.
 
-```bash
-npm test           # rule engine, store, sensor and copy tests
-npm run typecheck
-npm run build      # production build in dist/
-```
+## Privacy
 
-## Structure
+The card details stay on the screen for one screening. They are not saved, sent anywhere or placed in the QR code, which holds only the result, the referral and the marked areas of the foot.
 
-The app uses a plain MVC structure with no UI framework:
+## How the project is organised
 
-```
-src/
-  models/       domain types, risk rules, risk assessment, scenarios, state store
-  views/        render functions for each screen and component, plus the view classes
-  controllers/  input handling, scan lifecycle, routing
-  sensors/      SensorSource interface and the simulated source
-  i18n/         Arabic/English staff copy; locales/ holds the pilgrim screens in 11 languages
-  styles/       design tokens and layout
-  scene/        Three.js model and scene for the 3D station view (device.html)
-firmware/       ESP32-S3 firmware for the 8 pressure sensors
-tools/blender/  script that builds the station model in Blender
-public/models/  the exported station model (station.glb)
-```
+The app follows Model–View–Controller:
 
-- The risk rules live in `src/models/rules.ts`. They are illustrative and not clinically validated.
-- Decisions are recorded in `docs/decisions/`.
-- The sprint plan is in `docs/product/implementation-plan.md`.
-- Engineering standards are in `docs/STANDARDS.md`.
+| Folder | What it holds |
+| --- | --- |
+| `src/models` | Screening data, questions, risk rules and the sensor sources |
+| `src/views` | What each screen, sheet and component looks like |
+| `src/controllers` | Input, scan timing, the platform connection and navigation |
+| `src/i18n` | All text, in Arabic, English and the pilgrim languages |
+| `src/styles` | Design tokens and layout |
+| `firmware` | The program on the ESP32 board |
+| `tools/blender` | The script that builds the 3D station model |
+| `docs` | Decisions, standards and the project plan |
 
-## Status
+## Further reading
 
-Pre-pitch prototype. Thermal and camera scanning are placeholders, the volunteer list uses invented sample data, and no real pilgrim data is stored anywhere.
+- [Project plan](docs/product/implementation-plan.md)
+- [Decisions](docs/decisions)
+- [Engineering standards](docs/STANDARDS.md)
+- [Platform wiring and calibration](firmware/footguard-esp32/README.md)

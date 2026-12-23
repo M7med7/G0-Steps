@@ -1,7 +1,6 @@
-import { DEFAULT_CALIBRATION, toPressureMap, withReference, withZero, type Calibration, type RawFrame } from '../models/pressureProtocol';
 import { lookUpCard } from '../models/pilgrimCards';
-import { isExamKey } from '../models/questions';
-import { isScanComplete, isTestingStopped, SENSOR_COUNT, usesDevice, type AppState, type ScreeningStore } from '../models/ScreeningStore';
+import { isExamGroup, isExamKey } from '../models/questions';
+import { canOpenFromLink, isTestingStopped, type AppState, type ScreeningStore } from '../models/ScreeningStore';
 import {
   isAnswer,
   isCalibrationStep,
@@ -10,285 +9,86 @@ import {
   isScenarioName,
   isScreenName,
   isSensorMode,
+  isSheetName,
   isSide,
-  type CalibrationStep,
   type ScenarioName,
-  type SensorMode,
 } from '../models/types';
-import { CAPTURE_MS, DeviceSource } from '../sensors/DeviceSource';
-import type { PressureDevice } from '../sensors/PressureDevice';
-import { SensorReadError, type SensorSource } from '../sensors/SensorSource';
-import type { KioskView } from '../views/KioskView';
-import type { DemoPanelView } from '../views/DemoPanelView';
-import type { CalibrationStorage } from './calibrationStorage';
+import type { AppView } from '../views/AppView';
+import type { SheetView } from '../views/SheetView';
 import type { HashRouter } from './HashRouter';
+import type { PlatformController } from './PlatformController';
+import type { ScanController } from './ScanController';
 
-/** Time between sensors reporting in the preset scan animation. */
-const SENSOR_STEP_MS = 650;
-/** How often the live foot map refreshes. Every refresh re-renders the kiosk, so it stays modest. */
-const LIVE_REFRESH_MS = 200;
-/** Zero step: how long the empty platform is averaged. */
-const ZERO_CAPTURE_MS = 2000;
-/** Reference step: time the operator has to press each of the 8 sensors with the reference weight. */
-const REFERENCE_CAPTURE_MS = 12000;
+/** Long enough to see which answer was pressed before the next question slides in. */
+const ANSWER_FEEDBACK_MS = 260;
 
 export interface AppControllerDeps {
   readonly store: ScreeningStore;
-  readonly kioskView: KioskView;
-  readonly demoPanelView: DemoPanelView;
+  readonly appView: AppView;
+  readonly sheetView: SheetView;
   readonly router: HashRouter;
-  readonly createPresetSource: (scenario: ScenarioName) => SensorSource;
-  /** Returns null when this browser can't reach the device (no Web Serial). */
-  readonly createDevice: (mode: Exclude<SensorMode, 'preset'>) => PressureDevice | null;
-  readonly calibrationStorage: CalibrationStorage;
+  readonly scan: ScanController;
+  readonly platform: PlatformController;
   readonly reduceMotion: boolean;
 }
 
-const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
+type Action = (data: DOMStringMap) => void;
 
-/** The browser throws NotFoundError when the person closes the port picker without choosing; that's not a failure. */
-const isPickerClosed = (error: unknown): boolean => error instanceof DOMException && error.name === 'NotFoundError';
-
-/**
- * Turns user input into model updates and keeps the views in sync.
- * Owns the scan lifecycle, the device connection and calibration.
- */
+/** Turns clicks, form input and links into store updates, and redraws the views after each one. */
 export class AppController {
-  private scanTimer: ReturnType<typeof setInterval> | null = null;
-  /** Incremented on every new read so a slow, outdated read can't overwrite a newer one. */
-  private readToken = 0;
-  private readInFlight = false;
-  private device: PressureDevice | null = null;
-  private deviceListeners: (() => void)[] = [];
-  private lastLiveAt = 0;
-  private calibrationFrames: RawFrame[] = [];
+  private answerTimer: ReturnType<typeof setTimeout> | undefined;
+  private readonly actions: Readonly<Record<string, Action>>;
 
-  constructor(private readonly deps: AppControllerDeps) {}
-
-  start(root: Document | HTMLElement, win: Window): void {
-    const { store, router } = this.deps;
-    store.subscribe((state) => this.onStateChange(state));
-    root.addEventListener('click', (event) => this.onClick(event));
-    root.addEventListener('submit', (event) => this.onSubmit(event));
-    root.addEventListener('keydown', (event) => {
-      if (!(event instanceof KeyboardEvent) || event.key !== 'Escape') return;
-      if (store.getState().languageMenuOpen) {
-        store.setLanguageMenuOpen(false);
-        root.querySelector<HTMLElement>('[data-lang-picker] .lang-trigger')?.focus();
-      } else if (store.getState().demoOpen) store.setDemoOpen(false);
-    });
-    win.addEventListener('resize', () => this.deps.kioskView.fit());
-    win.addEventListener('hashchange', () => {
-      const screen = router.read();
-      if (screen && screen !== store.getState().screen) this.openFromLink(screen);
-    });
-
-    const linked = router.read();
-    if (linked && linked !== 'identify') this.openFromLink(linked);
-    else this.onStateChange(store.getState());
+  constructor(private readonly deps: AppControllerDeps) {
+    this.actions = { ...this.navigationActions(), ...this.screeningActions(), ...this.setupActions() };
   }
 
-  private openFromLink(screen: AppState['screen']): void {
-    this.deps.store.fillFromScenario();
-    this.deps.store.goTo(screen);
+  start(doc: Document, win: Window): void {
+    const { store, router } = this.deps;
+    store.subscribe((state) => this.onStateChange(state));
+    doc.addEventListener('click', (event) => this.onClick(event));
+    doc.addEventListener('submit', (event) => this.onSubmit(event));
+    // Escape closes the sheet's <dialog> natively. The close event doesn't bubble, so it is caught on the way down.
+    doc.addEventListener('close', (event) => this.onDialogClosed(event), true);
+    win.addEventListener('hashchange', () => this.openLinkedScreen());
+
+    const linkedScreen = router.read();
+    router.replace(store.getState().screen);
+    this.onStateChange(store.getState());
+    if (linkedScreen && canOpenFromLink(store.getState(), linkedScreen)) store.goTo(linkedScreen);
+  }
+
+  private openLinkedScreen(): void {
+    const { store, router } = this.deps;
+    const state = store.getState();
+    const screen = router.read();
+    if (screen === state.screen) return;
+    if (screen && canOpenFromLink(state, screen)) store.goTo(screen);
+    else router.replace(state.screen);
+  }
+
+  private onDialogClosed(event: Event): void {
+    const isClosed = event.target instanceof HTMLDialogElement && !event.target.open;
+    if (isClosed && this.deps.store.getState().openSheet) this.deps.store.setOpenSheet(null);
   }
 
   private onStateChange(state: AppState): void {
-    this.deps.kioskView.render(state);
-    this.deps.demoPanelView.render(state);
-    this.deps.router.write(state.screen);
-    this.syncScan(state);
+    this.deps.appView.render(state);
+    this.deps.sheetView.render(state);
+    this.deps.router.push(state.screen);
+    this.deps.scan.sync(state);
   }
 
-  /** Starts, finishes or stops sensor work to match the screen being shown. */
-  private syncScan(state: AppState): void {
-    if (state.screen !== 'scan') this.stopProgress();
-    const onResult = state.screen === 'result' || state.screen === 'doctor';
-    // Leaving the scan mid-animation stops it, so finish it here or the result would never appear.
-    if (onResult && state.readings && !isScanComplete(state)) {
-      this.deps.store.setScanProgress(SENSOR_COUNT);
+  private onClick(event: Event): void {
+    if (!(event.target instanceof Element)) return;
+    // The dialog element itself is only hit by clicks on its backdrop.
+    if (event.target instanceof HTMLDialogElement) {
+      this.deps.store.setOpenSheet(null);
       return;
     }
-    if (state.readings || state.sensorError || this.readInFlight) return;
-    // An urgent finding stops routine device testing: the report opens without a scan.
-    if (onResult && isTestingStopped(state)) return;
-    if (state.screen === 'scan') void this.readSensors(state, true);
-    if (onResult) void this.readSensors(state, false);
+    const button = event.target.closest<HTMLButtonElement>('button[data-action]');
+    if (button) this.actions[button.dataset['action'] ?? '']?.(button.dataset);
   }
-
-  /** The calibration that matches the current source. The fake device always encodes with the default. */
-  private calibrationFor(state: AppState): Calibration {
-    return state.sensorMode === 'esp32' ? state.calibration : DEFAULT_CALIBRATION;
-  }
-
-  private sourceFor(state: AppState): SensorSource | null {
-    if (state.sensorMode === 'preset') return this.deps.createPresetSource(state.scenario);
-    if (!this.device || state.deviceStatus !== 'connected') return null;
-    return new DeviceSource(this.device, this.calibrationFor(state));
-  }
-
-  private async readSensors(state: AppState, animate: boolean): Promise<void> {
-    const { store } = this.deps;
-    const source = this.sourceFor(state);
-    if (!source) {
-      store.setSensorError('noDevice');
-      return;
-    }
-    const fromDevice = usesDevice(state);
-    const token = ++this.readToken;
-    this.readInFlight = true;
-    if (fromDevice) this.fillProgressWhileRecording();
-    try {
-      const readings = await source.read();
-      if (token !== this.readToken) return;
-      this.stopProgress();
-      store.setReadings(readings);
-      if (animate && !fromDevice && !this.deps.reduceMotion) this.animateProgress();
-      else store.setScanProgress(SENSOR_COUNT);
-    } catch (error) {
-      if (token !== this.readToken) return;
-      this.stopProgress();
-      if (!(error instanceof SensorReadError)) console.warn('Sensor read failed', error);
-      store.setSensorError(error instanceof SensorReadError ? error.reason : 'readFailed');
-    } finally {
-      if (token === this.readToken) this.readInFlight = false;
-    }
-  }
-
-  /** Preset scans reveal the sensors one by one, as a stand-in for reading them. */
-  private animateProgress(): void {
-    this.stopProgress();
-    this.scanTimer = setInterval(() => {
-      const next = this.deps.store.getState().scanProgress + 1;
-      this.deps.store.setScanProgress(next);
-      if (next >= SENSOR_COUNT) this.stopProgress();
-    }, SENSOR_STEP_MS);
-  }
-
-  /** A device records for CAPTURE_MS; the bar fills over that time but only completes when the readings arrive. */
-  private fillProgressWhileRecording(): void {
-    this.stopProgress();
-    this.scanTimer = setInterval(() => {
-      const next = Math.min(this.deps.store.getState().scanProgress + 1, SENSOR_COUNT - 1);
-      this.deps.store.setScanProgress(next);
-    }, CAPTURE_MS / SENSOR_COUNT);
-  }
-
-  private stopProgress(): void {
-    if (this.scanTimer !== null) clearInterval(this.scanTimer);
-    this.scanTimer = null;
-  }
-
-  /** Cancels any read in flight; used when the scenario or source changes underneath it. */
-  private cancelRead(): void {
-    this.readToken += 1;
-    this.readInFlight = false;
-    this.stopProgress();
-  }
-
-  // ------------------------------------------------------------ device
-
-  private async setSensorMode(mode: SensorMode): Promise<void> {
-    const { store } = this.deps;
-    if (mode === store.getState().sensorMode) return;
-    this.cancelRead();
-    await this.disconnectDevice();
-    store.setSensorMode(mode);
-    if (mode === 'esp32' && !this.deps.createDevice('esp32')) store.setDeviceStatus('unsupported');
-  }
-
-  private async connectDevice(): Promise<void> {
-    const { store } = this.deps;
-    const mode = store.getState().sensorMode;
-    if (mode === 'preset' || this.device) return;
-    const device = this.deps.createDevice(mode);
-    if (!device) {
-      store.setDeviceStatus('unsupported');
-      return;
-    }
-    store.setDeviceStatus('connecting');
-    try {
-      await device.connect();
-    } catch (error) {
-      if (!isPickerClosed(error)) console.warn('Could not connect to the platform', error);
-      store.setDeviceStatus(isPickerClosed(error) ? 'disconnected' : 'error');
-      return;
-    }
-    // The source was switched while the port picker was open.
-    if (store.getState().sensorMode !== mode) {
-      await device.disconnect();
-      return;
-    }
-    this.device = device;
-    this.deviceListeners = [device.onFrame((frame) => this.onFrame(frame)), device.onLost((error) => void this.onLost(error))];
-    store.setDeviceStatus('connected');
-  }
-
-  private async disconnectDevice(status: 'disconnected' | 'error' = 'disconnected'): Promise<void> {
-    const device = this.device;
-    this.device = null;
-    this.deviceListeners.forEach((stop) => stop());
-    this.deviceListeners = [];
-    if (device) {
-      try {
-        await device.disconnect();
-      } catch (error) {
-        console.warn('The platform did not close cleanly', error);
-      }
-    }
-    if (this.deps.store.getState().sensorMode !== 'preset') this.deps.store.setDeviceStatus(status);
-  }
-
-  private async onLost(error: unknown): Promise<void> {
-    console.warn('Lost the connection to the platform', error);
-    await this.disconnectDevice('error');
-  }
-
-  private onFrame(frame: RawFrame): void {
-    const { store } = this.deps;
-    const state = store.getState();
-    if (state.calibrating) this.calibrationFrames.push(frame);
-    const recording = state.screen === 'scan' && !state.readings;
-    const now = performance.now();
-    if ((recording || state.calibrating) && now - this.lastLiveAt >= LIVE_REFRESH_MS) {
-      this.lastLiveAt = now;
-      store.setLivePressure(toPressureMap(frame, this.calibrationFor(state)));
-    }
-  }
-
-  // ------------------------------------------------------------ calibration
-
-  private async calibrate(step: CalibrationStep): Promise<void> {
-    const { store, calibrationStorage } = this.deps;
-    const state = store.getState();
-    if (state.sensorMode !== 'esp32' || state.deviceStatus !== 'connected' || state.calibrating) return;
-    this.calibrationFrames = [];
-    store.setCalibrating(step);
-    await sleep(step === 'zero' ? ZERO_CAPTURE_MS : REFERENCE_CAPTURE_MS);
-
-    const frames = this.calibrationFrames;
-    this.calibrationFrames = [];
-    const current = store.getState();
-    // The device dropped during the step; setDeviceStatus has already ended it.
-    if (current.calibrating !== step) return;
-    if (frames.length === 0) {
-      store.setCalibrating(null);
-      store.setDeviceStatus('error');
-      return;
-    }
-    const at = new Date().toISOString();
-    if (step === 'zero') {
-      const calibration = withZero(current.calibration, frames, at);
-      store.setCalibration(calibration);
-      calibrationStorage.save(calibration);
-    } else {
-      const { calibration, weak } = withReference(current.calibration, frames, at);
-      store.setCalibration(calibration, weak);
-      calibrationStorage.save(calibration);
-    }
-  }
-
-  // ------------------------------------------------------------ input
 
   /** The card form: a barcode scanner types the code and presses Enter, which submits it. */
   private onSubmit(event: Event): void {
@@ -296,130 +96,102 @@ export class AppController {
     if (!(form instanceof HTMLFormElement) || form.dataset['action'] !== 'card-scan') return;
     event.preventDefault();
     const field = form.elements.namedItem('card');
-    const code = field instanceof HTMLInputElement ? field.value : '';
-    const lookup = lookUpCard(code);
-    if (lookup.ok) this.deps.store.identify(lookup.profile);
-    else {
-      this.deps.store.setCardError(lookup.reason);
-      if (field instanceof HTMLInputElement) field.select();
+    if (!(field instanceof HTMLInputElement)) return;
+    const lookup = lookUpCard(field.value);
+    if (lookup.ok) {
+      this.deps.store.identify(lookup.profile);
+      return;
     }
+    this.deps.store.setCardError(lookup.reason);
+    field.select();
   }
 
-  /**
-   * After a pick from the language menu the list closes, so focus goes back to its button instead of being lost.
-   * `picker` is looked up before the update: the chosen option is gone from the page after it.
-   */
-  private refocusLanguageTrigger(picker: Element | null): void {
-    picker?.querySelector<HTMLElement>('.lang-trigger')?.focus();
-  }
+  // ------------------------------------------------------------ actions, by data-action name
 
-  private onClick(event: Event): void {
-    const target = event.target;
-    if (!(target instanceof Element)) return;
-    const { store } = this.deps;
-    // A click anywhere outside the language menu closes it; the click still does what it was for.
-    if (store.getState().languageMenuOpen && !target.closest('[data-lang-picker]')) store.setLanguageMenuOpen(false);
-    const button = target.closest<HTMLButtonElement>('button[data-action]');
-    if (!button) return;
-    const picker = button.closest('[data-lang-picker]');
-
-    const { action, screen, scenario, language, locale, value, mode, step, item, side } = button.dataset;
-
-    switch (action) {
-      case 'new-screening':
-        this.cancelRead();
+  private navigationActions(): Record<string, Action> {
+    const { store, scan } = this.deps;
+    return {
+      navigate: ({ screen }) => {
+        if (!isScreenName(screen)) return;
+        if (screen === 'scan') scan.cancel();
+        store.goTo(screen);
+      },
+      'new-screening': () => {
+        scan.cancel();
         store.newScreening();
-        break;
-      case 'sample-card': {
-        const lookup = lookUpCard(button.dataset['card'] ?? '');
+      },
+      'open-sheet': ({ sheet }) => isSheetName(sheet) && store.setOpenSheet(sheet),
+      'close-sheet': () => store.setOpenSheet(null),
+      'set-locale': ({ locale }) => isLocale(locale) && store.setLocale(locale),
+      'set-language': ({ language }) => isLanguage(language) && store.setLanguage(language),
+    };
+  }
+
+  private screeningActions(): Record<string, Action> {
+    const { store } = this.deps;
+    return {
+      'pick-pilgrim': ({ card }) => {
+        const lookup = lookUpCard(card ?? '');
         if (lookup.ok) store.identify(lookup.profile);
-        break;
-      }
-      case 'no-card':
-        store.identify(null);
-        break;
-      case 'exam-answer':
-        if (isExamKey(item) && isAnswer(value)) store.setExamAnswer(item, value);
-        break;
-      case 'exam-side':
-        if (isExamKey(item) && isSide(side)) store.setExamSide(item, side);
-        break;
-      case 'finish-exam':
-        store.finishExam();
-        break;
-      case 'set-locale':
-        if (isLocale(locale)) {
-          store.setLocale(locale);
-          this.refocusLanguageTrigger(picker);
-        }
-        break;
-      case 'start-questions':
-        store.goTo('questions');
-        break;
-      case 'answer':
-        if (isAnswer(value)) store.answerQuestion(value);
-        break;
-      case 'question-side':
-        if (isSide(side)) store.setQuestionSide(side);
-        break;
-      case 'follow-up':
-        if (isAnswer(value)) store.answerFollowUp(value);
-        break;
-      case 'next-question':
-        store.nextQuestion();
-        break;
-      case 'previous-question':
+      },
+      'no-card': () => store.identify(null),
+      'exam-group': ({ group }) => isExamGroup(group) && store.showExamGroup(group),
+      'exam-answer': ({ item, value }) => isExamKey(item) && isAnswer(value) && store.setExamAnswer(item, value),
+      'exam-side': ({ item, side }) => isExamKey(item) && isSide(side) && store.setExamSide(item, side),
+      'finish-exam': () => store.finishExam(),
+      'start-questions': () => store.goTo('questions'),
+      answer: ({ value }) => {
+        if (!isAnswer(value)) return;
+        store.answerQuestion(value);
+        this.moveOnAfterFeedback();
+      },
+      'question-side': ({ side }) => isSide(side) && store.setQuestionSide(side),
+      'follow-up': ({ value }) => isAnswer(value) && store.answerFollowUp(value),
+      'next-question': () => store.nextQuestion(),
+      'previous-question': () => {
+        clearTimeout(this.answerTimer);
         store.previousQuestion();
-        break;
-      case 'navigate':
-        if (isScreenName(screen)) {
-          if (screen === 'scan') this.cancelRead();
-          store.goTo(screen);
-        }
-        break;
-      case 'skip-scan':
-        if (store.getState().readings) {
-          this.stopProgress();
-          store.setScanProgress(SENSOR_COUNT);
-        }
-        break;
-      case 'set-scenario':
-        if (isScenarioName(scenario)) {
-          this.cancelRead();
-          store.setScenario(scenario);
-        }
-        break;
-      case 'set-language':
-        if (isLanguage(language)) {
-          store.setLanguage(language);
-          this.refocusLanguageTrigger(picker);
-        }
-        break;
-      case 'set-sensor-mode':
-        if (isSensorMode(mode)) void this.setSensorMode(mode);
-        break;
-      case 'device-connect':
-        void this.connectDevice();
-        break;
-      case 'device-disconnect':
-        this.cancelRead();
-        void this.disconnectDevice();
-        break;
-      case 'calibrate':
-        if (isCalibrationStep(step)) void this.calibrate(step);
-        break;
-      case 'toggle-demo':
-        store.setDemoOpen(!store.getState().demoOpen);
-        break;
-      case 'toggle-language-menu': {
-        const isOpening = !store.getState().languageMenuOpen;
-        store.setLanguageMenuOpen(isOpening);
-        if (isOpening) picker?.querySelector<HTMLElement>('.lang-option[aria-pressed="true"]')?.focus();
-        break;
-      }
-      case 'close-demo':
-        store.setDemoOpen(false);
-        break;
-    }
+      },
+    };
+  }
+
+  private setupActions(): Record<string, Action> {
+    const { scan, platform } = this.deps;
+    return {
+      'set-scenario': ({ scenario }) => isScenarioName(scenario) && this.runSampleCase(scenario),
+      'set-sensor-mode': ({ mode }) => {
+        if (!isSensorMode(mode)) return;
+        scan.cancel();
+        void platform.setSensorMode(mode);
+      },
+      'platform-connect': () => void platform.connect(),
+      'platform-disconnect': () => {
+        scan.cancel();
+        void platform.disconnect();
+      },
+      calibrate: ({ step }) => isCalibrationStep(step) && void platform.calibrate(step),
+    };
+  }
+
+  /** An answer that needs no side or follow-up moves on by itself. nextQuestion() ignores incomplete ones. */
+  private moveOnAfterFeedback(): void {
+    const { store, reduceMotion } = this.deps;
+    const answeredIndex = store.getState().questionIndex;
+    clearTimeout(this.answerTimer);
+    this.answerTimer = setTimeout(
+      () => {
+        const { screen, questionIndex } = store.getState();
+        if (screen === 'questions' && questionIndex === answeredIndex) store.nextQuestion();
+      },
+      reduceMotion ? 0 : ANSWER_FEEDBACK_MS,
+    );
+  }
+
+  /** Loads a sample case and opens its scan, or its result when the case is urgent. */
+  private runSampleCase(scenario: ScenarioName): void {
+    const { store, scan } = this.deps;
+    scan.cancel();
+    store.setScenario(scenario);
+    store.goTo(isTestingStopped(store.getState()) ? 'result' : 'scan');
   }
 }

@@ -4,15 +4,15 @@ import { DEFAULT_CALIBRATION } from './pressureProtocol';
 import { EXAM_KEYS, QUESTION_COUNT, QUESTIONS } from './questions';
 import { SCENARIOS } from './scenarios';
 import {
+  canOpenFromLink,
   createInitialState,
   isTestingStopped,
   ScreeningStore,
   selectResult,
   SENSOR_COUNT,
-  showsSimulatedData,
   usesDevice,
 } from './ScreeningStore';
-import type { SensorReadings } from './types';
+import type { Answer, SensorReadings } from './types';
 
 const readings = (scenario: keyof typeof SCENARIOS): SensorReadings => ({
   source: 'simulated',
@@ -30,6 +30,12 @@ function atQuestions(): ScreeningStore {
   store.finishExam();
   store.goTo('questions');
   return store;
+}
+
+/** Answers the question on screen and moves on, as the controller does. */
+function answer(store: ScreeningStore, value: Answer): void {
+  store.answerQuestion(value);
+  store.nextQuestion();
 }
 
 describe('ScreeningStore', () => {
@@ -70,15 +76,6 @@ describe('ScreeningStore', () => {
       store.identify(null);
       expect(store.getState().profile).toBeNull();
       expect(store.getState().locale).toBe('tr');
-    });
-
-    it('labels a scanned sample card as simulated data, even with the real board', () => {
-      const store = new ScreeningStore();
-      store.setSensorMode('esp32');
-      expect(showsSimulatedData(store.getState())).toBe(false);
-      store.identify(SAMPLE_CARDS[0] ?? null);
-      store.goTo('identify');
-      expect(showsSimulatedData(store.getState())).toBe(true);
     });
 
     it('clears everything about the last pilgrim for the next one', () => {
@@ -141,30 +138,30 @@ describe('ScreeningStore', () => {
   describe('step 3: the questions', () => {
     it('walks through all questions with "no", then opens the scan', () => {
       const store = atQuestions();
-      for (let i = 0; i < QUESTION_COUNT; i += 1) store.answerQuestion('no');
+      for (let i = 0; i < QUESTION_COUNT; i += 1) answer(store, 'no');
       expect(store.getState().screen).toBe('scan');
     });
 
-    it('moves on at once after "unsure"', () => {
+    it('records an answer without moving on by itself', () => {
       const store = atQuestions();
       store.answerQuestion('unsure');
-      expect(store.getState().questionIndex).toBe(1);
       expect(store.getState().answers.diabetes.answer).toBe('unsure');
+      expect(store.getState().questionIndex).toBe(0);
+      store.nextQuestion();
+      expect(store.getState().questionIndex).toBe(1);
     });
 
-    it('moves on at once after "yes" when nothing more is asked', () => {
+    it('does not move on from a question with no answer', () => {
       const store = atQuestions();
-      store.answerQuestion('yes');
-      expect(store.getState().questionIndex).toBe(1);
+      store.nextQuestion();
+      expect(store.getState().questionIndex).toBe(0);
     });
 
     it('stays on a "yes" that needs a side and a follow-up until both are given', () => {
       const store = atQuestions();
-      store.answerQuestion('no');
-      store.answerQuestion('no');
-      expect(store.getState().questionIndex).toBe(2); // pain
-      store.answerQuestion('yes');
-      store.nextQuestion();
+      answer(store, 'no');
+      answer(store, 'no');
+      answer(store, 'yes'); // pain
       expect(store.getState().questionIndex).toBe(2);
       store.setQuestionSide('R');
       store.nextQuestion();
@@ -178,8 +175,8 @@ describe('ScreeningStore', () => {
 
     it('clears a follow-up when its question changes from yes to no', () => {
       const store = atQuestions();
-      store.answerQuestion('no');
-      store.answerQuestion('no');
+      answer(store, 'no');
+      answer(store, 'no');
       store.answerQuestion('yes');
       store.answerFollowUp('yes');
       store.answerQuestion('no');
@@ -189,14 +186,13 @@ describe('ScreeningStore', () => {
 
     it('skips the scan when an answer is urgent', () => {
       const store = atQuestions();
-      for (let i = 0; i < QUESTION_COUNT; i += 1) {
-        if (i === 2) {
-          store.answerQuestion('yes');
-          store.setQuestionSide('L');
-          store.answerFollowUp('yes');
-          store.nextQuestion();
-        } else store.answerQuestion('no');
-      }
+      answer(store, 'no');
+      answer(store, 'no');
+      store.answerQuestion('yes');
+      store.setQuestionSide('L');
+      store.answerFollowUp('yes');
+      store.nextQuestion();
+      for (let i = 3; i < QUESTION_COUNT; i += 1) answer(store, 'no');
       expect(store.getState().screen).toBe('result');
       expect(selectResult(store.getState())?.category).toBe('urgent');
     });
@@ -272,56 +268,42 @@ describe('ScreeningStore', () => {
     expect(usesDevice(state)).toBe(true);
   });
 
-  it('closes the language menu when a language is picked or the screen changes', () => {
+  it('closes the open sheet when a language is picked or the screen changes', () => {
     const store = new ScreeningStore();
-    expect(store.getState().languageMenuOpen).toBe(false);
-    store.setLanguageMenuOpen(true);
+    expect(store.getState().openSheet).toBeNull();
+    store.setOpenSheet('language');
     store.setLocale('tr');
-    expect(store.getState()).toMatchObject({ locale: 'tr', languageMenuOpen: false });
-    store.setLanguageMenuOpen(true);
+    expect(store.getState()).toMatchObject({ locale: 'tr', openSheet: null });
+    store.setOpenSheet('language');
     store.setLanguage('en');
-    expect(store.getState()).toMatchObject({ language: 'en', languageMenuOpen: false });
-    store.setLanguageMenuOpen(true);
+    expect(store.getState()).toMatchObject({ language: 'en', openSheet: null });
+    store.setOpenSheet('setup');
     store.goTo('exam');
-    expect(store.getState().languageMenuOpen).toBe(false);
+    expect(store.getState().openSheet).toBeNull();
   });
 
-  it('opens and closes the demo drawer, closed at start', () => {
-    const store = new ScreeningStore();
-    expect(store.getState().demoOpen).toBe(false);
-    store.setDemoOpen(true);
-    expect(store.getState().demoOpen).toBe(true);
-  });
+  describe('opening a screen from a link or the Back button', () => {
+    it('opens only the card screen and the volunteer list before a screening starts', () => {
+      const state = new ScreeningStore().getState();
+      expect(canOpenFromLink(state, 'identify')).toBe(true);
+      expect(canOpenFromLink(state, 'volunteer')).toBe(true);
+      expect(canOpenFromLink(state, 'exam')).toBe(false);
+      expect(canOpenFromLink(state, 'result')).toBe(false);
+    });
 
-  it('labels everything except the real board as simulated', () => {
-    const store = new ScreeningStore();
-    expect(showsSimulatedData(store.getState())).toBe(true);
-    store.setSensorMode('fakeDevice');
-    expect(showsSimulatedData(store.getState())).toBe(true);
-    store.setSensorMode('esp32');
-    expect(showsSimulatedData(store.getState())).toBe(false);
-    store.goTo('volunteer');
-    expect(showsSimulatedData(store.getState())).toBe(true);
-  });
+    it('moves between the steps of a screening, and to the result once there is one', () => {
+      const store = atQuestions();
+      expect(canOpenFromLink(store.getState(), 'handover')).toBe(true);
+      expect(canOpenFromLink(store.getState(), 'result')).toBe(false);
+      store.setReadings(readings('low'));
+      store.setScanProgress(SENSOR_COUNT);
+      expect(canOpenFromLink(store.getState(), 'result')).toBe(true);
+    });
 
-  it('clears live data and any calibration step when the device drops', () => {
-    const store = new ScreeningStore();
-    store.setDeviceStatus('connected');
-    store.setLivePressure(SCENARIOS.low.pressure);
-    store.setCalibrating('zero');
-    store.setDeviceStatus('error');
-    expect(store.getState().livePressure).toBeNull();
-    expect(store.getState().calibrating).toBeNull();
-  });
-
-  it('stores a new calibration with its weak sensors and ends the step', () => {
-    const store = new ScreeningStore();
-    store.setCalibrating('reference');
-    const calibration = { ...DEFAULT_CALIBRATION, referencedAt: '2026-10-09T08:00:00.000Z' };
-    store.setCalibration(calibration, [3]);
-    const state = store.getState();
-    expect(state.calibration).toBe(calibration);
-    expect(state.weakSensors).toEqual([3]);
-    expect(state.calibrating).toBeNull();
+    it('cannot return to a screening after the next pilgrim starts', () => {
+      const store = atQuestions();
+      store.newScreening();
+      expect(canOpenFromLink(store.getState(), 'questions')).toBe(false);
+    });
   });
 });

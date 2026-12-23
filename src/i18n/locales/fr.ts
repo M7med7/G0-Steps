@@ -2,7 +2,6 @@ import type { LocaleStrings } from './types';
 
 /** Draft translation: needs review by a native speaker before use with pilgrims. */
 export const fr: LocaleStrings = {
-  brandSub: 'Dépistage préventif des pieds',
   steps: { identify: 'Carte', exam: 'Examen', questions: 'Questions', scan: 'Mesure', result: 'Résultat' },
 
   yes: 'Oui',
@@ -13,6 +12,7 @@ export const fr: LocaleStrings = {
   rightShort: 'Droit',
   back: 'Retour',
   next: 'Suivant',
+  close: 'Fermer',
   whichFoot: 'Quel pied ?',
   whyWeAsk: 'Pourquoi cette question',
   yourAnswers: 'Vos réponses',
@@ -83,15 +83,9 @@ export const fr: LocaleStrings = {
 
   scanTitle: 'Restez immobile sur la plateforme',
   scanLede: 'Posez chaque pied sur son contour et ne bougez pas jusqu’à la fin de la mesure.',
-  scanReading: 'Lecture des capteurs… {k} sur {total}',
   scanRecording: 'Enregistrement, restez immobile…',
   scanComplete: 'Mesure terminée',
-  sensorPressure: 'Pression des pieds · 8 capteurs',
-  sensorThermal: 'Caméra thermique',
-  sensorCamera: 'Caméra des pieds',
-  notConnected: 'Non connecté dans le prototype',
   showResult: 'Voir le résultat',
-  skipWait: 'Passer l’attente',
   retry: 'Réessayer',
   sensorErrors: {
     readFailed: 'Impossible de lire les capteurs. Vérifiez la connexion de la plateforme et réessayez.',
@@ -123,7 +117,8 @@ export const fr: LocaleStrings = {
   urgentAlert: 'Urgent : arrêtez ici. Le bénévole organise des soins médicaux maintenant',
   qrNote: 'Scannez pour garder votre résultat. Il ne contient aucune donnée personnelle.',
   qrLabel: 'Code QR du résultat',
-  provisional: 'Catégories proposées, pas encore validées cliniquement',
+  details: 'Détails',
+  moreAdvice: 'Autres conseils',
   markedAreas: 'Zones signalées',
   noMarkedAreas: 'Aucune zone de forte pression',
   notMeasured: 'Non mesuré : la mesure a été arrêtée pour des soins urgents',

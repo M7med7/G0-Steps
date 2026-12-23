@@ -2,7 +2,6 @@ import type { LocaleStrings } from './types';
 
 /** Draft translation: needs review by a native speaker before use with pilgrims. */
 export const ur: LocaleStrings = {
-  brandSub: 'پاؤں کی حفاظتی جانچ',
   steps: { identify: 'کارڈ', exam: 'معائنہ', questions: 'سوالات', scan: 'پیمائش', result: 'نتیجہ' },
 
   yes: 'ہاں',
@@ -13,6 +12,7 @@ export const ur: LocaleStrings = {
   rightShort: 'دایاں',
   back: 'واپس',
   next: 'آگے',
+  close: 'بند کریں',
   whichFoot: 'کون سا پاؤں؟',
   whyWeAsk: 'ہم یہ کیوں پوچھتے ہیں',
   yourAnswers: 'آپ کے جوابات',
@@ -83,15 +83,9 @@ export const ur: LocaleStrings = {
 
   scanTitle: 'پلیٹ فارم پر ساکن کھڑے رہیں',
   scanLede: 'ہر پاؤں اس کے نشان پر رکھیں اور پیمائش مکمل ہونے تک نہ ہلیں۔',
-  scanReading: 'سینسر پڑھے جا رہے ہیں… {k} از {total}',
   scanRecording: 'ریکارڈنگ جاری ہے، ساکن رہیں…',
   scanComplete: 'پیمائش مکمل',
-  sensorPressure: 'پاؤں کا دباؤ · 8 سینسر',
-  sensorThermal: 'حرارتی کیمرا',
-  sensorCamera: 'پاؤں کا کیمرا',
-  notConnected: 'نمونے میں منسلک نہیں',
   showResult: 'نتیجہ دکھائیں',
-  skipWait: 'انتظار چھوڑیں',
   retry: 'دوبارہ کوشش کریں',
   sensorErrors: {
     readFailed: 'سینسر نہیں پڑھے جا سکے۔ پلیٹ فارم کا کنکشن دیکھیں اور دوبارہ کوشش کریں۔',
@@ -123,7 +117,8 @@ export const ur: LocaleStrings = {
   urgentAlert: 'فوری: یہیں رک جائیں۔ رضاکار ابھی طبی امداد کا انتظام کرے گا',
   qrNote: 'اپنا نتیجہ محفوظ کرنے کے لیے کوڈ اسکین کریں۔ اس میں کوئی ذاتی معلومات نہیں۔',
   qrLabel: 'نتیجے کا QR کوڈ',
-  provisional: 'مجوزہ زمرے، ابھی طبی طور پر تصدیق شدہ نہیں',
+  details: 'تفصیلات',
+  moreAdvice: 'مزید مشورے',
   markedAreas: 'نشان زدہ حصے',
   noMarkedAreas: 'زیادہ دباؤ والا کوئی حصہ نہیں',
   notMeasured: 'پیمائش نہیں ہوئی: فوری علاج کے لیے روک دی گئی',

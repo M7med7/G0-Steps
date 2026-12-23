@@ -8,9 +8,16 @@ Run headless:
 Output in <dir>: station.blend, textures/, previews (with --render), and with --export the per-layer
 ambient-occlusion bakes (textures/<layer>-ao.png) and station-raw.glb.
 
-Units are metres. The footprint is 44 × 34 cm, matching src/scene/deviceModel.ts (1 scene unit = 10 cm).
+To publish a new model, run with --export and compress the result (needs Blender 5.2 and Node):
+  npx @gltf-transform/cli@4 webp <dir>/station-raw.glb <dir>/station-webp.glb
+  npx @gltf-transform/cli@4 meshopt <dir>/station-webp.glb public/models/station.glb
+
+Keep the layer names the same as the ids in src/models/stationLayers.ts: the page checks them and falls back to the
+built-in model if one is missing.
+
+Units are metres. The footprint is 44 × 34 cm, matching src/views/station/builtInModel.ts (1 scene unit = 10 cm).
 Sizes are illustrative, not engineering dimensions. Front faces -Y, toes point to +Y, Z is up.
-Each layer is an Empty named by its DeviceLayerId, placed at its assembled base height; the website explodes them.
+Each layer is an Empty named by its StationLayerId, placed at its assembled base height; the website explodes them.
 """
 import argparse
 import math
@@ -27,7 +34,7 @@ W, D = 0.44, 0.34
 
 LAYERS = ['outerShell', 'pressureSensors', 'supports', 'innerFrame', 'circuit', 'insulation', 'cameras', 'topGlass']
 
-# Base heights in metres, the same as ASSEMBLED_Y and EXPLODED_Y in deviceModel.ts (× 0.1).
+# Base heights in metres, the same as ASSEMBLED_Y and EXPLODED_Y in builtInModel.ts (× 0.1).
 ASSEMBLED_Z = {'outerShell': 0.0, 'pressureSensors': 0.012, 'supports': 0.018, 'innerFrame': 0.045,
                'circuit': 0.052, 'insulation': 0.095, 'cameras': 0.102, 'topGlass': 0.13}
 EXPLODED_Z = {'outerShell': 0.0, 'pressureSensors': 0.17, 'supports': 0.24, 'innerFrame': 0.32,
@@ -43,7 +50,7 @@ TAILS_LEFT = [
     [(-0.085, -0.095), (-0.085, 0.148)],
 ]
 
-# Surface colours (sRGB hex), the same palette as COLOR in deviceModel.ts.
+# Surface colours (sRGB hex), the same palette as COLOR in builtInModel.ts.
 MATERIALS = {
     'shell': dict(color=0xeef0ef, rough=0.42),
     'shellInner': dict(color=0xdfe2e1, rough=0.5),

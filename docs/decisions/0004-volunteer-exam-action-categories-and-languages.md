@@ -77,7 +77,7 @@ The staff screens (card, exam, clinical report, volunteer list) stay in Arabic a
 
 ### Neutral but worth noting
 - Thermal imaging still isn't connected. The sheet's IWGDF note (a >2.2 °C left/right difference on two consecutive days) is for serial monitoring, so the station uses no single-visit temperature cutoff. A missing thermal reading doesn't make a screening incomplete. The medical members should confirm this.
-- The QR payload is now `FOOTGUARD v1 | <category> | refer | zones | simulated`.
+- The QR payload is `FOOTGUARD v1 | <category> | refer | zones`.
 
 ## Alternatives considered
 

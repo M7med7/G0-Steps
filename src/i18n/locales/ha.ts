@@ -2,7 +2,6 @@ import type { LocaleStrings } from './types';
 
 /** Draft translation: needs review by a native speaker before use with pilgrims. */
 export const ha: LocaleStrings = {
-  brandSub: 'Binciken kafa don kariya',
   steps: { identify: 'Kati', exam: 'Dubawa', questions: 'Tambayoyi', scan: 'Awo', result: 'Sakamako' },
 
   yes: 'Ee',
@@ -13,6 +12,7 @@ export const ha: LocaleStrings = {
   rightShort: 'Dama',
   back: 'Koma baya',
   next: 'Na gaba',
+  close: 'Rufe',
   whichFoot: 'Wace kafa?',
   whyWeAsk: 'Dalilin tambayar',
   yourAnswers: 'Amsoshinka',
@@ -83,15 +83,9 @@ export const ha: LocaleStrings = {
 
   scanTitle: 'Ka tsaya cak a kan dandamali',
   scanLede: 'Sanya kowace kafa a kan alamarta kuma kada ka motsa har sai awon ya ƙare.',
-  scanReading: 'Ana karanta na’urori… {k} cikin {total}',
   scanRecording: 'Ana nadawa, ka tsaya cak…',
   scanComplete: 'An gama awo',
-  sensorPressure: 'Matsin kafa · na’urori 8',
-  sensorThermal: 'Kyamarar zafi',
-  sensorCamera: 'Kyamarar kafa',
-  notConnected: 'Ba a haɗa ba a samfurin',
   showResult: 'Nuna sakamako',
-  skipWait: 'Tsallake jira',
   retry: 'Sake gwadawa',
   sensorErrors: {
     readFailed: 'Ba a iya karanta na’urorin ba. Duba haɗin dandamali ka sake gwadawa.',
@@ -123,7 +117,8 @@ export const ha: LocaleStrings = {
   urgentAlert: 'Gaggawa: tsaya a nan. Mai sa kai zai shirya kulawar likita yanzu',
   qrNote: 'Ka duba lambar don adana sakamakonka. Babu bayanan sirri a ciki.',
   qrLabel: 'Lambar QR ta sakamako',
-  provisional: 'Rukunan da aka gabatar, ba a tabbatar da su a asibiti ba tukuna',
+  details: 'Cikakken bayani',
+  moreAdvice: 'Ƙarin shawara',
   markedAreas: 'Wuraren da aka yi alama',
   noMarkedAreas: 'Babu wurin da ke da matsi mai yawa',
   notMeasured: 'Ba a auna ba: an dakatar da awo don kulawar gaggawa',

@@ -84,5 +84,8 @@ export function withAnswer(response: Response, answer: Response['answer']): Resp
   return { answer, side: answer === 'yes' ? response.side : null };
 }
 
+export const isExamGroup = (value: unknown): value is ExamGroup =>
+  typeof value === 'string' && (EXAM_GROUPS as readonly string[]).includes(value);
+
 export const isExamKey = (value: unknown): value is ExamKey =>
   typeof value === 'string' && (EXAM_KEYS as readonly string[]).includes(value);

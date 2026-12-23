@@ -1,6 +1,15 @@
 import { suggestedLocale } from './pilgrimCards';
 import { DEFAULT_CALIBRATION, type Calibration } from './pressureProtocol';
-import { emptyAnswers, emptyExam, isQuestionComplete, QUESTION_COUNT, questionAt, withAnswer, type QuestionDef } from './questions';
+import {
+  emptyAnswers,
+  emptyExam,
+  isQuestionComplete,
+  QUESTION_COUNT,
+  questionAt,
+  withAnswer,
+  type ExamGroup,
+  type QuestionDef,
+} from './questions';
 import { assessScreening, hasUrgentFinding } from './riskAssessment';
 import { scenarioAnswers, scenarioExam } from './scenarios';
 import {
@@ -21,6 +30,7 @@ import {
   type SensorErrorReason,
   type SensorMode,
   type SensorReadings,
+  type SheetName,
   type Side,
 } from './types';
 
@@ -39,6 +49,8 @@ export interface AppState {
   readonly profile: PilgrimProfile | null;
   readonly cardError: CardError | null;
   readonly exam: ExamFindings;
+  /** The exam is filled in one group at a time. */
+  readonly examGroup: ExamGroup;
   readonly answers: RiskAnswers;
   readonly questionIndex: number;
   /** Sensors read so far during the scan, 0–SENSOR_COUNT. */
@@ -55,22 +67,24 @@ export interface AppState {
   readonly calibrating: CalibrationStep | null;
   /** Sensors (by index in SENSOR_ORDER) that didn't respond during the last reference press. */
   readonly weakSensors: readonly number[];
-  /** The team's demo drawer (scenarios, sensor source, calibration). Closed by default so the app looks like the product. */
-  readonly demoOpen: boolean;
-  /** The language menu in the top bar. */
-  readonly languageMenuOpen: boolean;
+  /** The panel open over the screen, if any. Only one can be open. */
+  readonly openSheet: SheetName | null;
 }
+
+const ALWAYS_OPEN_SCREENS: readonly ScreenName[] = ['identify', 'volunteer'];
+const RESULT_SCREENS: readonly ScreenName[] = ['scan', 'result', 'doctor'];
 
 type Listener = (state: AppState) => void;
 
 /** Everything that belongs to one pilgrim's screening, cleared for the next one. */
 const freshScreening = (): Pick<
   AppState,
-  'profile' | 'cardError' | 'exam' | 'answers' | 'questionIndex' | 'scanProgress' | 'readings' | 'sensorError' | 'livePressure'
+  'profile' | 'cardError' | 'exam' | 'examGroup' | 'answers' | 'questionIndex' | 'scanProgress' | 'readings' | 'sensorError' | 'livePressure'
 > => ({
   profile: null,
   cardError: null,
   exam: emptyExam(),
+  examGroup: 'inspect',
   answers: emptyAnswers(),
   questionIndex: 0,
   scanProgress: 0,
@@ -91,20 +105,12 @@ export function createInitialState(scenario: ScenarioName = 'moderate', calibrat
     calibration,
     calibrating: null,
     weakSensors: [],
-    demoOpen: false,
-    languageMenuOpen: false,
+    openSheet: null,
   };
 }
 
 /** True while a device (real or fake) supplies the pressure instead of a preset. */
 export const usesDevice = (state: AppState): boolean => state.sensorMode !== 'preset';
-
-/**
- * Anything on screen that isn't from the real board is simulated and must be labelled.
- * The volunteer list is invented, and every card the prototype accepts is a sample card.
- */
-export const showsSimulatedData = (state: AppState): boolean =>
-  state.sensorMode !== 'esp32' || state.screen === 'volunteer' || state.profile !== null;
 
 export const isScanComplete = (state: AppState): boolean =>
   state.readings !== null && state.scanProgress >= SENSOR_COUNT;
@@ -126,6 +132,19 @@ export function selectResult(state: AppState): ScreeningResult | null {
 }
 
 export const currentQuestion = (state: AppState): QuestionDef => questionAt(state.questionIndex);
+
+const hasScreeningStarted = ({ screen, profile, exam }: AppState): boolean =>
+  !ALWAYS_OPEN_SCREENS.includes(screen) || profile !== null || Object.values(exam).some(({ answer }) => answer !== null);
+
+/**
+ * Whether a link, or the browser's Back button, may open a screen. The steps need a screening in progress, and the
+ * scan and results need a result, so nobody lands on a screening that has already ended.
+ */
+export function canOpenFromLink(state: AppState, screen: ScreenName): boolean {
+  if (ALWAYS_OPEN_SCREENS.includes(screen)) return true;
+  if (!hasScreeningStarted(state)) return false;
+  return !RESULT_SCREENS.includes(screen) || selectResult(state) !== null;
+}
 
 export const isPilgrimScreen = (screen: ScreenName): boolean => PILGRIM_SCREENS.includes(screen);
 
@@ -156,39 +175,30 @@ export class ScreeningStore {
     const resetQuestions: Partial<AppState> = screen === 'questions' ? { questionIndex: 0 } : {};
     const freshScan: Partial<AppState> =
       screen === 'scan' ? { scanProgress: 0, readings: null, sensorError: null, livePressure: null } : {};
-    this.update({ screen, ...resetQuestions, ...freshScan, languageMenuOpen: false });
+    this.update({ screen, ...resetQuestions, ...freshScan, openSheet: null });
   }
 
-  setDemoOpen(demoOpen: boolean): void {
-    this.update({ demoOpen });
+  setOpenSheet(openSheet: SheetName | null): void {
+    this.update({ openSheet });
   }
 
-  /** Picking a language also closes the language menu. */
+  /** Picking a language also closes the language sheet. */
   setLanguage(language: Language): void {
-    this.update({ language, languageMenuOpen: false });
+    this.update({ language, openSheet: null });
   }
 
   setLocale(locale: Locale): void {
-    this.update({ locale, languageMenuOpen: false });
+    this.update({ locale, openSheet: null });
   }
 
-  setLanguageMenuOpen(languageMenuOpen: boolean): void {
-    this.update({ languageMenuOpen });
-  }
-
-  /** Loads a preset: its answers, exam and pressure. Any finished scan is discarded. */
+  /** Loads a sample case: its answers, exam and pressure. Any finished scan is discarded. */
   setScenario(scenario: ScenarioName): void {
     this.update({ scenario, answers: scenarioAnswers(scenario), exam: scenarioExam(scenario), readings: null, scanProgress: 0 });
   }
 
-  /** Deep links into later screens skip the earlier steps, so they get the scenario's answers and exam. */
-  fillFromScenario(): void {
-    this.update({ answers: scenarioAnswers(this.state.scenario), exam: scenarioExam(this.state.scenario) });
-  }
-
   /** Clears the last pilgrim's screening and goes back to the card scan. */
   newScreening(): void {
-    this.update({ ...freshScreening(), screen: 'identify' });
+    this.update({ ...freshScreening(), screen: 'identify', openSheet: null });
   }
 
   // ------------------------------------------------------------ step 1: identify
@@ -200,6 +210,7 @@ export class ScreeningStore {
       cardError: null,
       locale: profile ? suggestedLocale(profile) : this.state.locale,
       screen: 'exam',
+      openSheet: null,
     });
   }
 
@@ -208,6 +219,10 @@ export class ScreeningStore {
   }
 
   // ------------------------------------------------------------ step 2: the volunteer's exam
+
+  showExamGroup(examGroup: ExamGroup): void {
+    this.update({ examGroup });
+  }
 
   setExamAnswer(key: ExamKey, answer: Answer): void {
     this.update({ exam: { ...this.state.exam, [key]: withAnswer(this.state.exam[key], answer) } });
@@ -226,10 +241,7 @@ export class ScreeningStore {
 
   // ------------------------------------------------------------ step 3: the pilgrim's questions
 
-  /**
-   * Records the current question's answer. "No" and "Unsure" move on at once; a "yes" that asks for a side or a
-   * follow-up stays on the card until those are given and the pilgrim presses Next.
-   */
+  /** Records the current question's answer. nextQuestion() moves on once the question is complete. */
   answerQuestion(answer: Answer): void {
     const question = currentQuestion(this.state);
     const answers: RiskAnswers = {
@@ -237,9 +249,7 @@ export class ScreeningStore {
       [question.key]: withAnswer(this.state.answers[question.key], answer),
       ...(question.followUp && answer !== 'yes' ? { [question.followUp]: { answer: null, side: null } } : {}),
     };
-    const hasExtras = question.asksSide || question.followUp !== null;
-    if (answer === 'yes' && hasExtras) this.update({ answers });
-    else this.advance(answers);
+    this.update({ answers });
   }
 
   setQuestionSide(side: Side): void {
@@ -255,9 +265,12 @@ export class ScreeningStore {
     this.update({ answers: { ...this.state.answers, [followUp]: { answer, side: null } } });
   }
 
-  /** Moves on once the current question is complete. */
+  /** Moves on once the current question is complete. After the last one the scan starts, unless an answer stopped testing. */
   nextQuestion(): void {
-    if (isQuestionComplete(currentQuestion(this.state), this.state.answers)) this.advance(this.state.answers);
+    const { answers, exam, questionIndex } = this.state;
+    if (!isQuestionComplete(currentQuestion(this.state), answers)) return;
+    if (questionIndex < QUESTION_COUNT - 1) this.update({ questionIndex: questionIndex + 1 });
+    else this.goTo(hasUrgentFinding(answers, exam) ? 'result' : 'scan');
   }
 
   previousQuestion(): void {
@@ -266,17 +279,6 @@ export class ScreeningStore {
       return;
     }
     this.update({ questionIndex: this.state.questionIndex - 1 });
-  }
-
-  /** After the last question the scan starts, unless an answer stopped testing. */
-  private advance(answers: RiskAnswers): void {
-    const isLast = this.state.questionIndex >= QUESTION_COUNT - 1;
-    if (!isLast) {
-      this.update({ answers, questionIndex: this.state.questionIndex + 1 });
-      return;
-    }
-    const stopped = hasUrgentFinding(answers, this.state.exam);
-    this.update({ answers, screen: stopped ? 'result' : 'scan', scanProgress: 0, readings: null, sensorError: null });
   }
 
   // ------------------------------------------------------------ step 4: the scan

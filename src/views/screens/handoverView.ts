@@ -1,30 +1,18 @@
-import { LOCALE_META } from '../../i18n/locales';
 import { LOCALES } from '../../models/types';
-import { renderFootMap } from '../components/footMap';
-import { localeHeading } from '../components/heading';
+import { pilgrimHeading } from '../components/heading';
+import { languageGrid } from '../components/languageGrid';
 import type { ViewContext } from '../context';
 import { ICONS } from '../icons';
 
-function languageGrid(ctx: ViewContext): string {
-  const buttons = LOCALES.map((locale) => {
-    const meta = LOCALE_META[locale];
-    return `<button type="button" class="lang-choice" data-action="set-locale" data-locale="${locale}" lang="${locale}" dir="${meta.dir}" aria-pressed="${ctx.state.locale === locale}">${meta.nativeName}</button>`;
-  }).join('');
-  return `<div class="lang-grid" role="group" aria-label="${ctx.l.chooseLanguage}">${buttons}</div>`;
-}
-
-/** Step 3 begins: the volunteer hands the station over and the pilgrim picks their language. */
+/** The volunteer hands the station over, and the pilgrim picks their language. */
 export function renderHandover(ctx: ViewContext): string {
-  return `<section class="guide handover">
-      ${localeHeading(ctx, (s) => s.handoverTitle)}
-      <p class="lede">${ctx.l.handoverLede}</p>
-      <div class="handover-feet">${renderFootMap(ctx, { kind: 'idle' }, null)}</div>
-      <div class="row push-end">
-        <button type="button" class="btn btn-primary btn-cta" data-action="start-questions">${ctx.l.startQuestions}${ICONS.arrow}</button>
+  const { strings, state } = ctx;
+  return `<section class="screen screen-centered handover">
+      ${pilgrimHeading(ctx, (text) => text.handoverTitle)}
+      <p class="lede">${strings.handoverLede}</p>
+      ${languageGrid({ choices: LOCALES, current: state.locale, action: 'set-locale', field: 'locale', label: strings.chooseLanguage })}
+      <div class="action-bar action-bar-centered">
+        <button type="button" class="button button-primary button-large" data-action="start-questions">${strings.startQuestions}${ICONS.forward}</button>
       </div>
-    </section>
-    <aside class="foot-pane handover-pane">
-      <h2 class="pane-title">${ctx.l.chooseLanguage}</h2>
-      ${languageGrid(ctx)}
-    </aside>`;
+    </section>`;
 }

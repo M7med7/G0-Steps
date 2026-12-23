@@ -27,7 +27,6 @@ export interface FollowUpStrings {
  * Arabic and English.
  */
 export interface LocaleStrings {
-  readonly brandSub: string;
   readonly steps: { readonly identify: string; readonly exam: string; readonly questions: string; readonly scan: string; readonly result: string };
 
   readonly yes: string;
@@ -39,6 +38,7 @@ export interface LocaleStrings {
   readonly rightShort: string;
   readonly back: string;
   readonly next: string;
+  readonly close: string;
   readonly whichFoot: string;
   readonly whyWeAsk: string;
   readonly yourAnswers: string;
@@ -56,15 +56,9 @@ export interface LocaleStrings {
   readonly scanTitle: string;
   readonly scanLede: string;
   /** Placeholders: {k}, {total}. */
-  readonly scanReading: string;
   readonly scanRecording: string;
   readonly scanComplete: string;
-  readonly sensorPressure: string;
-  readonly sensorThermal: string;
-  readonly sensorCamera: string;
-  readonly notConnected: string;
   readonly showResult: string;
-  readonly skipWait: string;
   readonly retry: string;
   readonly sensorErrors: Readonly<Record<SensorErrorReason, string>>;
 
@@ -74,7 +68,8 @@ export interface LocaleStrings {
   readonly urgentAlert: string;
   readonly qrNote: string;
   readonly qrLabel: string;
-  readonly provisional: string;
+  readonly details: string;
+  readonly moreAdvice: string;
   readonly markedAreas: string;
   readonly noMarkedAreas: string;
   readonly notMeasured: string;

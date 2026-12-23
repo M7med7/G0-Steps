@@ -2,7 +2,6 @@ import type { LocaleStrings } from './types';
 
 /** Draft translation: needs review by a native speaker before use with pilgrims. */
 export const hi: LocaleStrings = {
-  brandSub: 'पैरों की निवारक जाँच',
   steps: { identify: 'कार्ड', exam: 'जाँच', questions: 'सवाल', scan: 'माप', result: 'नतीजा' },
 
   yes: 'हाँ',
@@ -13,6 +12,7 @@ export const hi: LocaleStrings = {
   rightShort: 'दायाँ',
   back: 'पीछे',
   next: 'आगे',
+  close: 'बंद करें',
   whichFoot: 'कौन सा पैर?',
   whyWeAsk: 'हम क्यों पूछते हैं',
   yourAnswers: 'आपके जवाब',
@@ -83,15 +83,9 @@ export const hi: LocaleStrings = {
 
   scanTitle: 'प्लेटफ़ॉर्म पर स्थिर खड़े रहें',
   scanLede: 'हर पैर उसके निशान पर रखें और माप पूरा होने तक न हिलें।',
-  scanReading: 'सेंसर पढ़े जा रहे हैं… {k} / {total}',
   scanRecording: 'रिकॉर्डिंग हो रही है, स्थिर रहें…',
   scanComplete: 'माप पूरा हुआ',
-  sensorPressure: 'पैर का दबाव · 8 सेंसर',
-  sensorThermal: 'थर्मल कैमरा',
-  sensorCamera: 'पैर का कैमरा',
-  notConnected: 'प्रोटोटाइप में जुड़ा नहीं',
   showResult: 'नतीजा देखें',
-  skipWait: 'इंतज़ार छोड़ें',
   retry: 'फिर कोशिश करें',
   sensorErrors: {
     readFailed: 'सेंसर पढ़े नहीं जा सके। प्लेटफ़ॉर्म का कनेक्शन देखें और फिर कोशिश करें।',
@@ -123,7 +117,8 @@ export const hi: LocaleStrings = {
   urgentAlert: 'तुरंत: यहीं रुकें। स्वयंसेवक अभी इलाज का इंतज़ाम करेंगे',
   qrNote: 'अपना नतीजा रखने के लिए कोड स्कैन करें। इसमें कोई निजी जानकारी नहीं है।',
   qrLabel: 'नतीजे का QR कोड',
-  provisional: 'प्रस्तावित श्रेणियाँ, अभी चिकित्सकीय रूप से प्रमाणित नहीं',
+  details: 'विवरण',
+  moreAdvice: 'और सलाह',
   markedAreas: 'चिह्नित हिस्से',
   noMarkedAreas: 'ज़्यादा दबाव वाला कोई हिस्सा नहीं',
   notMeasured: 'मापा नहीं गया: तुरंत इलाज के लिए माप रोका गया',

@@ -11,7 +11,7 @@ export interface Scenario {
   readonly pressure: PressureMap;
 }
 
-/** Preset demo scenarios. Values are invented for the prototype, not measurements. */
+/** Sample cases for rehearsals and tests. The values are invented, not measurements. */
 export const SCENARIOS: Readonly<Record<ScenarioName, Scenario>> = {
   low: {
     answers: { selfInspection: 'yes' },

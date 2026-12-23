@@ -59,9 +59,9 @@ export type PressureMap = Readonly<Record<Foot, Readonly<Record<Zone, number>>>>
 export interface SensorReadings {
   readonly source: 'simulated' | 'esp32';
   readonly pressure: PressureMap;
-  /** Placeholder until a thermal sensor exists. */
+  /** Null until the thermal camera is connected. */
   readonly thermal: null;
-  /** Placeholder until a camera exists. */
+  /** Null until the foot camera is connected. */
   readonly rgb: null;
   readonly capturedAt: string;
 }
@@ -113,7 +113,7 @@ export interface PilgrimProfile {
 }
 
 export type ScenarioName = 'low' | 'moderate' | 'high' | 'urgent';
-/** The staff language: volunteer and clinician screens, the demo drawer and the 3D page. */
+/** The staff language: volunteer and clinician screens, station setup and the 3D page. */
 export type Language = 'ar' | 'en';
 
 /** Languages a pilgrim can pick. Chosen from the largest Hajj delegations and Nusuk's languages (ADR-0004). */
@@ -130,6 +130,10 @@ export const SCREENS: readonly ScreenName[] = ['identify', 'exam', 'handover', '
 
 /** Screens the pilgrim reads, drawn in their language. The rest are for staff, in Arabic or English. */
 export const PILGRIM_SCREENS: readonly ScreenName[] = ['handover', 'questions', 'scan', 'result'];
+
+/** Panels that slide over the current screen, so the screen itself keeps to one decision. */
+export type SheetName = 'language' | 'pilgrims' | 'why' | 'details' | 'setup';
+export const SHEETS: readonly SheetName[] = ['language', 'pilgrims', 'why', 'details', 'setup'];
 
 /**
  * Where pressure comes from: preset scenarios, a fake ESP32 that streams the real serial protocol,
@@ -149,6 +153,7 @@ const isOneOf =
     typeof value === 'string' && (values as readonly string[]).includes(value);
 
 export const isScreenName = isOneOf(SCREENS);
+export const isSheetName = isOneOf(SHEETS);
 export const isScenarioName = isOneOf(SCENARIO_NAMES);
 export const isLanguage = isOneOf<Language>(['ar', 'en']);
 export const isLocale = isOneOf(LOCALES);

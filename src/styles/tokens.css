@@ -1,27 +1,21 @@
-/*
- * Design tokens. Single light theme on purpose: the station is used outdoors in strong sun.
- */
+/* Design tokens. One light theme on purpose: the station is used outdoors in strong sun. */
 :root {
-  --page: #e1e8e7;
-  --surface: #f2f5f4;
-  --surface-raised: #ffffff;
-  --line: #d3dddb;
-  --text: #13262a;
-  --text-muted: #4a5f63;
-  --primary: #1d5560;
-  --primary-strong: #143f48;
-  --on-primary: #ffffff;
-  --accent: #b08326;
-  --zone-base: #cbdcd9;
+  --ground: #eef3f2;
+  --surface: #ffffff;
+  --surface-quiet: #f2f5f4;
+  --border: #d3dddb;
+  --border-soft: #e4ebe9;
 
-  /* Backdrop of the 3D device page, from the team's concept render. */
-  --device-bg-from: #a8d3cf;
-  --device-bg-to: #5f8f96;
-  --device-ink: #0f3a42;
-  --device-glass: rgba(255, 255, 255, 0.72);
-  --device-line: rgba(15, 58, 66, 0.2);
-  --device-leader: rgba(255, 255, 255, 0.88);
-  --device-dot: #ffffff;
+  --text: #13262a;
+  --text-soft: #2e4448;
+  --text-muted: #4a5f63;
+
+  --accent: #1d5560;
+  --accent-strong: #143f48;
+  --accent-tint: #e3ecec;
+  --on-accent: #ffffff;
+  /* Focus rings only: too light for text. */
+  --focus: #b08326;
 
   --success: #2e7148;
   --success-tint: #e3f0e7;
@@ -29,48 +23,56 @@
   --warning: #e9a23b;
   --warning-tint: #fbefd9;
   --warning-ink: #6b4407;
-  --error: #a8261d;
-  --error-tint: #f8e1de;
-  --error-ink: #7e1a14;
+  --danger: #a8261d;
+  --danger-tint: #f8e1de;
+  --danger-ink: #7e1a14;
+  --neutral-tint: #e6ecea;
 
-  /* Noto fills in the scripts Alexandria and Readex Pro don't cover: Cyrillic, Bengali and Devanagari. */
-  --font-display: 'Alexandria', 'Readex Pro', 'Noto Sans', 'Noto Sans Bengali', 'Noto Sans Devanagari', 'Segoe UI', Tahoma, sans-serif;
-  --font-body: 'Readex Pro', 'Noto Sans', 'Noto Sans Bengali', 'Noto Sans Devanagari', 'Segoe UI', Tahoma, sans-serif;
-
-  /* Kiosk type scale, in screen pixels at 1280×800. */
-  --k-h1: 54px;
-  --k-h2: 34px;
-  --k-second: 21px;
-  --k-body: 23px;
-  --k-small: 18px;
-  --k-button: 28px;
-
-  --radius-sm: 8px;
-  --radius-md: 14px;
-  --radius-lg: 22px;
-  --radius-xl: 28px;
-
-  /* App ground behind the kiosk sheets: a teal-biased off-white that cuts glare. */
-  --app: #eef3f2;
-  /* The scan stage: the "platform" the feet stand on. */
+  /* Foot map. Opaque tints, because the regions overlap and see-through fills would stack. */
+  --zone-base: #cbdcd9;
+  --zone-idle: #e0eae8;
+  --zone-pending: #e5eeec;
+  --zone-pending-dim: #f5f8f7;
+  --zone-high-soft: #c0635c;
   --stage-from: #e8f2f0;
   --stage-to: #cfe2df;
   --beam: 46 150 140;
 
-  /* Soft elevation for sheets and floating controls. */
-  --shadow-sheet: 0 1px 2px rgb(19 38 42 / 6%), 0 12px 32px -18px rgb(19 38 42 / 28%);
-  --shadow-float: 0 2px 6px rgb(19 38 42 / 10%), 0 18px 40px -16px rgb(19 38 42 / 40%);
-  --shadow-primary: 0 10px 24px -10px rgb(29 85 96 / 60%);
+  --scrim: rgb(19 38 42 / 32%);
+  --shadow-card: 0 1px 2px rgb(19 38 42 / 5%), 0 12px 32px rgb(19 38 42 / 7%);
+  --shadow-raised: 0 1px 3px rgb(19 38 42 / 14%);
+  --shadow-sheet: 0 -16px 48px rgb(19 38 42 / 16%);
 
-  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --ease-in: cubic-bezier(0.5, 0, 0.75, 0);
-  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
-  /* A small overshoot, for things that "arrive": zones being read, the verdict icon. */
-  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
-  --dur-micro: 120ms;
-  --dur-short: 200ms;
-  --dur-medium: 380ms;
-  --dur-long: 650ms;
+  --font-display: 'SF Pro Display', system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+  --font-body: 'SF Pro Text', system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
 
-  color-scheme: light;
+  /* Display sizes grow with the window, from a phone to a desktop. */
+  --type-hero: clamp(2rem, 1.55rem + 1.9vw, 3rem);
+  --type-title: clamp(1.625rem, 1.4rem + 0.95vw, 2.25rem);
+  --type-heading: 1.25rem;
+  --type-lead: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+  --type-body: 1.0625rem;
+  --type-small: 0.9375rem;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --page-inline: clamp(16px, 4vw, 56px);
+  --page-block: clamp(24px, 4vh, 40px);
+  --topbar-height: 68px;
+
+  --radius-md: 14px;
+  --radius-lg: 22px;
+  --radius-xl: 28px;
+  --radius-pill: 980px;
+
+  --motion-fast: 150ms;
+  --motion-medium: 380ms;
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-in-out: cubic-bezier(0.28, 0, 0.22, 1);
 }

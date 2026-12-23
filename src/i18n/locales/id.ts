@@ -2,7 +2,6 @@ import type { LocaleStrings } from './types';
 
 /** Draft translation: needs review by a native speaker before use with pilgrims. */
 export const id: LocaleStrings = {
-  brandSub: 'Pemeriksaan kaki pencegahan',
   steps: { identify: 'Kartu', exam: 'Pemeriksaan', questions: 'Pertanyaan', scan: 'Pengukuran', result: 'Hasil' },
 
   yes: 'Ya',
@@ -13,6 +12,7 @@ export const id: LocaleStrings = {
   rightShort: 'Kanan',
   back: 'Kembali',
   next: 'Lanjut',
+  close: 'Tutup',
   whichFoot: 'Kaki yang mana?',
   whyWeAsk: 'Mengapa kami bertanya',
   yourAnswers: 'Jawaban Anda',
@@ -83,15 +83,9 @@ export const id: LocaleStrings = {
 
   scanTitle: 'Berdiri diam di atas papan',
   scanLede: 'Letakkan setiap kaki pada gambarnya dan jangan bergerak sampai pengukuran selesai.',
-  scanReading: 'Membaca sensor… {k} dari {total}',
   scanRecording: 'Merekam, tetap diam…',
   scanComplete: 'Pengukuran selesai',
-  sensorPressure: 'Tekanan kaki · 8 sensor',
-  sensorThermal: 'Kamera termal',
-  sensorCamera: 'Kamera kaki',
-  notConnected: 'Belum terhubung di purwarupa',
   showResult: 'Lihat hasil',
-  skipWait: 'Lewati',
   retry: 'Coba lagi',
   sensorErrors: {
     readFailed: 'Sensor tidak dapat dibaca. Periksa sambungan papan lalu coba lagi.',
@@ -123,7 +117,8 @@ export const id: LocaleStrings = {
   urgentAlert: 'Darurat: berhenti di sini. Relawan akan mengatur perawatan medis sekarang',
   qrNote: 'Pindai untuk menyimpan hasil Anda. Tidak berisi data pribadi.',
   qrLabel: 'Kode QR hasil',
-  provisional: 'Kategori usulan, belum divalidasi secara klinis',
+  details: 'Detail',
+  moreAdvice: 'Saran lainnya',
   markedAreas: 'Area yang ditandai',
   noMarkedAreas: 'Tidak ada area bertekanan tinggi',
   notMeasured: 'Tidak diukur: pengukuran dihentikan untuk perawatan darurat',

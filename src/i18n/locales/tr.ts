@@ -2,7 +2,6 @@ import type { LocaleStrings } from './types';
 
 /** Draft translation: needs review by a native speaker before use with pilgrims. */
 export const tr: LocaleStrings = {
-  brandSub: 'Önleyici ayak taraması',
   steps: { identify: 'Kart', exam: 'Muayene', questions: 'Sorular', scan: 'Ölçüm', result: 'Sonuç' },
 
   yes: 'Evet',
@@ -13,6 +12,7 @@ export const tr: LocaleStrings = {
   rightShort: 'Sağ',
   back: 'Geri',
   next: 'İleri',
+  close: 'Kapat',
   whichFoot: 'Hangi ayak?',
   whyWeAsk: 'Neden soruyoruz',
   yourAnswers: 'Cevaplarınız',
@@ -83,15 +83,9 @@ export const tr: LocaleStrings = {
 
   scanTitle: 'Platformda kıpırdamadan durun',
   scanLede: 'Her ayağı kendi işaretine koyun ve ölçüm bitene kadar kıpırdamayın.',
-  scanReading: 'Sensörler okunuyor… {k} / {total}',
   scanRecording: 'Kayıt yapılıyor, kıpırdamayın…',
   scanComplete: 'Ölçüm tamamlandı',
-  sensorPressure: 'Ayak basıncı · 8 sensör',
-  sensorThermal: 'Termal kamera',
-  sensorCamera: 'Ayak kamerası',
-  notConnected: 'Prototipte bağlı değil',
   showResult: 'Sonucu göster',
-  skipWait: 'Beklemeyi atla',
   retry: 'Tekrar dene',
   sensorErrors: {
     readFailed: 'Sensörler okunamadı. Platform bağlantısını kontrol edip tekrar deneyin.',
@@ -123,7 +117,8 @@ export const tr: LocaleStrings = {
   urgentAlert: 'Acil: burada durun. Gönüllü şimdi tıbbi bakım ayarlayacak',
   qrNote: 'Sonucunuzu saklamak için kodu okutun. Kişisel veri içermez.',
   qrLabel: 'Sonuç QR kodu',
-  provisional: 'Önerilen kategoriler, henüz klinik olarak doğrulanmadı',
+  details: 'Ayrıntılar',
+  moreAdvice: 'Diğer öneriler',
   markedAreas: 'İşaretli bölgeler',
   noMarkedAreas: 'Yüksek basınçlı bölge yok',
   notMeasured: 'Ölçülmedi: acil bakım için ölçüm durduruldu',

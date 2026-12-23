@@ -2,8 +2,8 @@ import type { Locale, PilgrimProfile } from './types';
 
 /*
  * The station reads the pilgrim's card with a barcode scanner that types like a keyboard (USB or Bluetooth HID),
- * then Enter. The real card format isn't known yet (ADR-0004), so the prototype only recognises the invented sample
- * cards below. No real people.
+ * then Enter. The official card format isn't known yet (ADR-0004), so the station recognises the invented cards below.
+ * No real people.
  */
 
 /** Longest code the scanner field accepts; anything longer is rejected before lookup. */

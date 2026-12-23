@@ -1,53 +1,37 @@
-import { NATIONALITY_NAMES, UI } from '../../i18n/copy';
-import { MAX_CARD_CODE_LENGTH, SAMPLE_CARDS } from '../../models/pilgrimCards';
-import { bilingualHeading } from '../components/heading';
+import logoUrl from '../../assets/logo.webp';
+import { UI } from '../../i18n/copy';
+import { MAX_CARD_CODE_LENGTH } from '../../models/pilgrimCards';
+import { staffHeading } from '../components/heading';
 import type { ViewContext } from '../context';
-import { escapeHtml } from '../html';
 import { ICONS } from '../icons';
-import { station3dHref } from '../links';
 
 function cardError(ctx: ViewContext): string {
-  const error = ctx.state.cardError;
+  const { cardError: error } = ctx.state;
   if (!error) return '';
-  return `<p class="error-message" role="alert">${ctx.t(error === 'empty' ? UI.cardEmpty : UI.cardUnknown)}</p>`;
-}
-
-function sampleCards(ctx: ViewContext): string {
-  const cards = SAMPLE_CARDS.map((card) => {
-    const country = NATIONALITY_NAMES[card.nationality];
-    return `<button type="button" class="sample-card" data-action="sample-card" data-card="${escapeHtml(card.cardId)}">
-        ${ICONS.card}<span><b dir="auto">${escapeHtml(card.name)}</b><small>${country ? ctx.t(country) : escapeHtml(card.nationality)}</small></span>
-      </button>`;
-  }).join('');
-  return `<section class="sample-cards" aria-label="${ctx.t(UI.sampleCards)}">
-      <h2 class="pane-title">${ctx.t(UI.sampleCards)}</h2>
-      <div class="sample-grid">${cards}</div>
-    </section>`;
+  return `<p class="error-message" id="card-error" role="alert">${ctx.staffText(error === 'empty' ? UI.cardEmpty : UI.cardUnknown)}</p>`;
 }
 
 /**
- * Step 1, for the volunteer. A USB or Bluetooth barcode scanner types into the field and presses Enter;
- * the field is focused whenever this screen opens.
+ * Step 1, for the volunteer. A barcode scanner types into the field and presses Enter, so the field has focus
+ * whenever this screen opens.
  */
 export function renderIdentify(ctx: ViewContext): string {
-  return `<section class="guide identify">
-      ${bilingualHeading(ctx, UI.identifyTitle)}
-      <p class="lede">${ctx.t(UI.identifyLede)}</p>
+  const error = cardError(ctx);
+  return `<section class="screen screen-centered identify">
+      <img class="identify-logo" src="${logoUrl}" alt="" width="72" height="76">
+      ${staffHeading(ctx, UI.identifyTitle)}
+      <p class="lede">${ctx.staffText(UI.identifyLede)}</p>
       <form class="card-form" data-action="card-scan" autocomplete="off">
-        <label class="card-field">
-          <span>${ctx.t(UI.cardField)}</span>
-          <input name="card" type="text" maxlength="${MAX_CARD_CODE_LENGTH}" placeholder="${ctx.t(UI.cardPlaceholder)}" autofocus spellcheck="false" dir="ltr">
-        </label>
-        <button type="submit" class="btn btn-primary btn-small">${ctx.t(UI.lookUp)}</button>
+        <div class="card-field">
+          ${ICONS.card}
+          <input name="card" type="text" maxlength="${MAX_CARD_CODE_LENGTH}" aria-label="${ctx.staffText(UI.cardField)}" placeholder="${ctx.staffText(UI.cardField)}"${error ? ' aria-invalid="true" aria-describedby="card-error"' : ''} autofocus autocapitalize="characters" spellcheck="false">
+          <button type="submit" class="button button-primary">${ctx.staffText(UI.lookUp)}</button>
+        </div>
+        ${error}
       </form>
-      ${cardError(ctx)}
-      <p class="note">${ctx.t(UI.prepHint)}</p>
-      <div class="row push-end">
-        <button type="button" class="btn btn-ghost btn-small" data-action="no-card">${ctx.t(UI.noCard)}${ICONS.arrow}</button>
+      <div class="identify-links">
+        <button type="button" class="link-button" data-key="open-pilgrims" data-action="open-sheet" data-sheet="pilgrims">${ctx.staffText(UI.choosePilgrim)}</button>
+        <button type="button" class="link-button" data-action="no-card">${ctx.staffText(UI.noCard)}</button>
       </div>
-    </section>
-    <aside class="foot-pane stage-pane identify-pane">
-      <a class="stage-link" href="${station3dHref(ctx.language)}">${ICONS.cube}<span>${ctx.t(UI.exploreStation)}</span>${ICONS.arrow}</a>
-      ${sampleCards(ctx)}
-    </aside>`;
+    </section>`;
 }

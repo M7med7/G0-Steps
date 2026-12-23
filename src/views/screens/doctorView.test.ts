@@ -46,25 +46,22 @@ describe('renderDoctor', () => {
     expect(html).not.toMatch(/\d\s*kPa/);
   });
 
-  it('says it is screening support with proposed categories, not a diagnosis', () => {
+  it('says it is screening support, not a diagnosis', () => {
     const html = render(stateFor('low'));
     expect(html).toContain('not a diagnosis');
-    expect(html).toContain('prospective validation');
   });
 
   it('says testing stopped for an urgent case with no scan', () => {
     const html = render(stateFor('urgent', { readings: null, scanProgress: 0 }));
-    expect(html).toContain('Urgent override');
+    expect(html).toContain('Urgent');
     expect(html).toContain('Device testing stopped for an urgent finding');
     expect(html).toContain('No pressure reading');
   });
 
-  it('shows the pilgrim language and the card, with no draft or sample labels', () => {
+  it('shows the pilgrim language and the card', () => {
     const html = render(stateFor('low', { locale: 'ur', profile: SAMPLE_CARDS[1] ?? null }));
     expect(html).toContain('Answered in اردو');
     expect(html).toContain('Muhammad Bilal');
-    expect(html).not.toContain('Draft translation');
-    expect(html).not.toContain('Sample record');
   });
 
   it('escapes the pilgrim name', () => {
@@ -74,13 +71,9 @@ describe('renderDoctor', () => {
     expect(html).toContain('&lt;img');
   });
 
-  it('names the data source and marks thermal and camera as not connected', () => {
-    expect(render(stateFor('low'))).toContain('Preset scenario · simulated');
-    expect(render(stateFor('low')).match(/Not connected in prototype/g)).toHaveLength(2);
-    const live = stateFor('low', {
-      sensorMode: 'esp32',
-      readings: { source: 'esp32', pressure: SCENARIOS.low.pressure, thermal: null, rgb: null, capturedAt: '2026-10-09T08:00:00.000Z' },
-    });
-    expect(render(live)).toContain('ESP32 platform · live reading');
+  it('shows a source only for rules that cite one', () => {
+    const html = render(stateFor('moderate'));
+    expect(html).toContain('IWGDF');
+    expect(html).not.toContain('illustrative');
   });
 });

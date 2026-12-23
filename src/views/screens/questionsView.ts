@@ -1,68 +1,55 @@
-import { isQuestionComplete, QUESTION_COUNT, QUESTIONS } from '../../models/questions';
+import { isQuestionComplete, QUESTION_COUNT, QUESTIONS, type QuestionDef } from '../../models/questions';
 import { currentQuestion } from '../../models/ScreeningStore';
-import type { Response } from '../../models/types';
-import { answerButtons, sidePicker } from '../components/answerControls';
-import { localeHeading } from '../components/heading';
+import { ANSWERS } from '../../models/types';
+import { answerPicker, sidePicker } from '../components/answerControls';
+import { pilgrimHeading } from '../components/heading';
 import type { ViewContext } from '../context';
 import { ICONS } from '../icons';
 
-function answerChip(ctx: ViewContext, response: Response): string {
-  if (response.answer === null) return '<span class="chip">—</span>';
-  const side = response.answer === 'yes' && response.side ? ` · ${ctx.l.sides[response.side]}` : '';
-  return `<span class="chip${response.answer === 'yes' ? ' chip-yes' : ''}">${ctx.l[response.answer]}${side}</span>`;
-}
-
-/** After a "yes": which foot, the follow-up, and Next once both are answered. */
-function extras(ctx: ViewContext): string {
-  const { state, l } = ctx;
-  const question = currentQuestion(state);
-  const response = state.answers[question.key];
-  if (response.answer !== 'yes' || (!question.asksSide && !question.followUp)) return '';
-  const side = question.asksSide
-    ? `<div class="q-extra"><b>${l.whichFoot}</b>${sidePicker(l, response, 'question-side')}</div>`
-    : '';
-  const followUp = question.followUp
-    ? `<div class="q-extra"><b>${l.followUps[question.followUp].question}</b>${answerButtons(l, state.answers[question.followUp].answer, 'follow-up', {}, 'compact')}</div>`
-    : '';
-  const ready = isQuestionComplete(question, state.answers);
-  return `<div class="q-extras">${side}${followUp}</div>
-    <div class="row push-end">
-      <button type="button" class="btn btn-primary btn-small btn-cta" data-action="next-question"${ready ? '' : ' disabled'}>${l.next}${ICONS.arrow}</button>
+function progress(ctx: ViewContext): string {
+  const { questionIndex } = ctx.state;
+  const segments = QUESTIONS.map((_, index) => `<li class="${index < questionIndex ? 'is-done' : index === questionIndex ? 'is-current' : ''}"></li>`).join('');
+  return `<div class="question-progress">
+      <span>${ctx.fill(ctx.strings.questionCount, { n: questionIndex + 1, total: QUESTION_COUNT })}</span>
+      <ol aria-hidden="true">${segments}</ol>
     </div>`;
 }
 
-/** Step 3, for the pilgrim, in their language. */
+/** After a "yes" that needs more detail: which foot, the follow-up, and Next once both are answered. */
+function followUps(ctx: ViewContext, question: QuestionDef): string {
+  const { strings, state } = ctx;
+  const response = state.answers[question.key];
+  if (response.answer !== 'yes' || (!question.asksSide && !question.followUp)) return '';
+  const side = question.asksSide
+    ? `<div class="follow-up"><b>${strings.whichFoot}</b>${sidePicker({ strings, label: strings.whichFoot, action: 'question-side' }, response.side)}</div>`
+    : '';
+  const followUpText = question.followUp ? strings.followUps[question.followUp].question : '';
+  const followUp = question.followUp
+    ? `<div class="follow-up"><b>${followUpText}</b>${answerPicker({ strings, label: followUpText, action: 'follow-up' }, state.answers[question.followUp].answer)}</div>`
+    : '';
+  return `<div class="card follow-ups">${side}${followUp}
+      <button type="button" class="button button-primary" data-action="next-question"${isQuestionComplete(question, state.answers) ? '' : ' disabled'}>${strings.next}${ICONS.forward}</button>
+    </div>`;
+}
+
+/** Step 3, for the pilgrim: one question per screen. The card is keyed by question, so each new one slides in. */
 export function renderQuestions(ctx: ViewContext): string {
-  const { state, l } = ctx;
+  const { strings, state } = ctx;
   const question = currentQuestion(state);
-  const copy = l.questions[question.key];
-
-  const answerList = QUESTIONS.map(
-    (q, i) => `<li class="${i === state.questionIndex ? 'current' : ''}"><span>${l.questions[q.key].short}</span>${answerChip(ctx, state.answers[q.key])}</li>`,
+  const { answer: selected } = state.answers[question.key];
+  const answers = ANSWERS.map(
+    (answer) => `<button type="button" class="answer" data-action="answer" data-value="${answer}" aria-pressed="${answer === selected}">${strings[answer]}</button>`,
   ).join('');
-  const segments = QUESTIONS.map(
-    (_, i) => `<li class="${i < state.questionIndex ? 'done' : i === state.questionIndex ? 'now' : ''}"></li>`,
-  ).join('');
-
-  const more = extras(ctx);
-  // The card is keyed by question, so each new question slides in instead of just swapping text.
-  return `<section class="guide">
-      <div class="q-head">
-        <div class="q-count-row">
-          <span class="count">${ctx.fill(l.questionCount, { n: state.questionIndex + 1, total: QUESTION_COUNT })}</span>
-          <button type="button" class="text-button" data-action="previous-question">${l.back}</button>
-        </div>
-        <ol class="q-progress" aria-hidden="true">${segments}</ol>
+  return `<section class="screen questions">
+      ${progress(ctx)}
+      <div class="question" data-key="question-${question.key}">
+        ${pilgrimHeading(ctx, (text) => text.questions[question.key].question)}
+        <div class="answers" role="group">${answers}</div>
+        ${followUps(ctx, question)}
       </div>
-      <div class="q-card${more ? ' has-extras' : ''}" data-key="q-${question.key}">
-        ${localeHeading(ctx, (s) => s.questions[question.key].question, 'h2')}
-        ${answerButtons(l, state.answers[question.key].answer, 'answer')}
-        ${more}
+      <div class="question-links">
+        <button type="button" class="link-button" data-action="previous-question">${ICONS.back}${strings.back}</button>
+        <button type="button" class="link-button" data-key="open-why" data-action="open-sheet" data-sheet="why">${ICONS.info}${strings.whyWeAsk}</button>
       </div>
-    </section>
-    <aside class="foot-pane">
-      <div class="why" data-key="why-${question.key}"><b>${l.whyWeAsk}</b><p>${copy.why}</p></div>
-      <h2 class="pane-title">${l.yourAnswers}</h2>
-      <ul class="answer-list">${answerList}</ul>
-    </aside>`;
+    </section>`;
 }

@@ -2,7 +2,6 @@ import type { LocaleStrings } from './types';
 
 /** Draft translation: needs review by a native speaker before use with pilgrims. */
 export const ru: LocaleStrings = {
-  brandSub: 'Профилактический осмотр стоп',
   steps: { identify: 'Карта', exam: 'Осмотр', questions: 'Вопросы', scan: 'Измерение', result: 'Результат' },
 
   yes: 'Да',
@@ -13,6 +12,7 @@ export const ru: LocaleStrings = {
   rightShort: 'Правая',
   back: 'Назад',
   next: 'Далее',
+  close: 'Закрыть',
   whichFoot: 'Какая стопа?',
   whyWeAsk: 'Зачем мы спрашиваем',
   yourAnswers: 'Ваши ответы',
@@ -83,15 +83,9 @@ export const ru: LocaleStrings = {
 
   scanTitle: 'Стойте неподвижно на платформе',
   scanLede: 'Поставьте каждую стопу на её контур и не двигайтесь до конца измерения.',
-  scanReading: 'Чтение датчиков… {k} из {total}',
   scanRecording: 'Идёт запись, стойте неподвижно…',
   scanComplete: 'Измерение завершено',
-  sensorPressure: 'Давление стоп · 8 датчиков',
-  sensorThermal: 'Тепловизор',
-  sensorCamera: 'Камера стоп',
-  notConnected: 'Не подключено в прототипе',
   showResult: 'Показать результат',
-  skipWait: 'Пропустить ожидание',
   retry: 'Повторить',
   sensorErrors: {
     readFailed: 'Не удалось прочитать датчики. Проверьте подключение платформы и повторите.',
@@ -123,7 +117,8 @@ export const ru: LocaleStrings = {
   urgentAlert: 'Срочно: остановитесь. Волонтёр сейчас организует медицинскую помощь',
   qrNote: 'Отсканируйте, чтобы сохранить результат. Личных данных в нём нет.',
   qrLabel: 'QR-код результата',
-  provisional: 'Предлагаемые категории, ещё не подтверждены клинически',
+  details: 'Подробнее',
+  moreAdvice: 'Другие советы',
   markedAreas: 'Отмеченные зоны',
   noMarkedAreas: 'Нет зон высокого давления',
   notMeasured: 'Не измерено: измерение остановлено для срочной помощи',

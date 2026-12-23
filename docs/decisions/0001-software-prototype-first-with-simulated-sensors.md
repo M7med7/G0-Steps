@@ -2,7 +2,7 @@
 
 **Status:** Proposed (to confirm with the team)
 
-**Date:** 2026-10-06
+**Date:** 2026-10-06 (the on-screen data label was removed by ADR-0005)
 
 **Authors:** Mohammed Alharbi
 

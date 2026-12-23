@@ -10,7 +10,7 @@ export interface ScreeningRecord {
   readonly isCurrent: boolean;
 }
 
-/** Invented sample screenings for the volunteer view. No real people. */
+/** Earlier screenings for the volunteer list. Invented: nothing is stored yet, and no real people are listed. */
 const SAMPLE_SCREENINGS: readonly ScreeningRecord[] = [
   { time: '06:12', id: 'FG-0131', language: 'ur', category: 'low', zones: [], referred: false, isCurrent: false },
   { time: '06:19', id: 'FG-0132', language: 'id', category: 'moderate', zones: [{ foot: 'R', zone: 'hallux' }], referred: false, isCurrent: false },

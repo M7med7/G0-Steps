@@ -1,72 +1,54 @@
 import { isScanComplete, SENSOR_COUNT, usesDevice } from '../../models/ScreeningStore';
-import { renderFootMap, renderLegend } from '../components/footMap';
-import { localeHeading } from '../components/heading';
+import type { SensorErrorReason } from '../../models/types';
+import { renderFootMap } from '../components/footMap';
+import { pilgrimHeading } from '../components/heading';
 import type { ViewContext } from '../context';
 import { ICONS } from '../icons';
-import type { SensorErrorReason } from '../../models/types';
 
-const SPINNER = '<span class="spinner" aria-hidden="true"></span>';
-const DASH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><path d="M7 12h10"/></svg>';
-
-function renderSensorError(ctx: ViewContext, reason: SensorErrorReason): string {
-  return `<section class="guide">
-      ${localeHeading(ctx, (l) => l.scanTitle)}
-      <p class="error-message" role="alert">${ctx.l.sensorErrors[reason]}</p>
-      <div class="row push-end">
-        <button type="button" class="btn btn-primary" data-action="navigate" data-screen="scan">${ctx.l.retry}</button>
+function sensorError(ctx: ViewContext, reason: SensorErrorReason): string {
+  return `<section class="screen scan">
+      <div class="scan-guide">
+        ${pilgrimHeading(ctx, (text) => text.scanTitle)}
+        <p class="error-message" role="alert">${ICONS.plug}${ctx.strings.sensorErrors[reason]}</p>
+        <button type="button" class="button button-primary button-large" data-action="navigate" data-screen="scan">${ctx.strings.retry}</button>
       </div>
-    </section>
-    <aside class="foot-pane stage-pane">${renderFootMap(ctx, { kind: 'idle' }, null)}</aside>`;
+      <div class="scan-stage">${renderFootMap(ctx, { kind: 'idle' }, null)}</div>
+    </section>`;
 }
 
-/** Circular progress; the ring and the number animate as the scan moves on. */
-function progressRing(percent: number, label: string, done: boolean): string {
-  return `<div class="scan-progress${done ? ' is-done' : ''}" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${percent}" aria-label="${label}">
+function progressRing(percent: number, label: string, isDone: boolean): string {
+  return `<div class="ring${isDone ? ' is-done' : ''}" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${percent}" aria-label="${label}">
       <svg viewBox="0 0 120 120" aria-hidden="true">
-        <circle class="track" cx="60" cy="60" r="52"/>
-        <circle class="fill" cx="60" cy="60" r="52" pathLength="100" style="stroke-dashoffset:${100 - percent}"/>
+        <circle class="ring-track" cx="60" cy="60" r="52"/>
+        <circle class="ring-fill" cx="60" cy="60" r="52" pathLength="100" style="stroke-dashoffset:${100 - percent}"/>
       </svg>
-      <b>${done ? ICONS.check : `${percent}<small>%</small>`}</b>
+      <b>${isDone ? ICONS.check : `${percent}<small>%</small>`}</b>
     </div>`;
 }
 
+/** Step 4, for the pilgrim: stand still while the platform reads both feet. */
 export function renderScan(ctx: ViewContext): string {
-  const { state } = ctx;
-  if (state.sensorError) return renderSensorError(ctx, state.sensorError);
-  const done = isScanComplete(state);
-  const read = state.scanProgress;
-  // A device records all 8 sensors at once, so it shows the live map instead of sensors reporting one by one.
-  const recording = usesDevice(state) && !done;
-  const percent = done ? 100 : Math.round((read / SENSOR_COUNT) * 100);
-  const status = done ? ctx.l.scanComplete : recording ? ctx.l.scanRecording : ctx.fill(ctx.l.scanReading, { k: read, total: SENSOR_COUNT });
-  const map = recording
-    ? renderFootMap(ctx, { kind: 'live' }, state.livePressure)
-    : renderFootMap(ctx, { kind: 'scanning', sensorsRead: read }, state.readings?.pressure ?? null);
+  const { state, strings } = ctx;
+  if (state.sensorError) return sensorError(ctx, state.sensorError);
 
-  return `<section class="guide scan">
-      ${localeHeading(ctx, (l) => (done ? l.scanComplete : l.scanTitle), 'h2')}
-      <p class="lede">${ctx.l.scanLede}</p>
-      <div class="scan-meter">
-        ${progressRing(percent, status, done)}
-        <p class="scan-status" aria-live="polite">${status}</p>
-      </div>
-      <ul class="sensors">
-        <li class="${done ? 'ok' : 'busy'}">${done ? ICONS.check : SPINNER}<span>${ctx.l.sensorPressure}</span><span>${done ? `${SENSOR_COUNT}/${SENSOR_COUNT}` : recording ? `${percent}%` : `${read}/${SENSOR_COUNT}`}</span></li>
-        <li class="off">${DASH}<span>${ctx.l.sensorThermal}</span><span>${ctx.l.notConnected}</span></li>
-        <li class="off">${DASH}<span>${ctx.l.sensorCamera}</span><span>${ctx.l.notConnected}</span></li>
-      </ul>
-      <div class="row push-end">
+  const isDone = isScanComplete(state);
+  // A device records all 8 sensors at once, so it shows the live map instead of sensors reporting one by one.
+  const isRecording = usesDevice(state) && !isDone;
+  const percent = isDone ? 100 : Math.round((state.scanProgress / SENSOR_COUNT) * 100);
+  const footMap = isRecording
+    ? renderFootMap(ctx, { kind: 'live' }, state.livePressure)
+    : renderFootMap(ctx, { kind: 'scanning', sensorsRead: state.scanProgress }, state.readings?.pressure ?? null);
+
+  return `<section class="screen scan">
+      <div class="scan-guide">
+        ${pilgrimHeading(ctx, (text) => (isDone ? text.scanComplete : text.scanTitle))}
+        ${progressRing(percent, isDone ? strings.scanComplete : strings.scanRecording, isDone)}
         ${
-          done
-            ? `<button type="button" class="btn btn-primary btn-cta" data-action="navigate" data-screen="result">${ctx.l.showResult}${ICONS.arrow}</button>`
-            : recording
-              ? ''
-              : `<button type="button" class="text-button" data-action="skip-scan">${ctx.l.skipWait}</button>`
+          isDone
+            ? `<button type="button" class="button button-primary button-large" data-action="navigate" data-screen="result">${strings.showResult}${ICONS.forward}</button>`
+            : `<p class="lede">${strings.scanLede}</p>`
         }
       </div>
-    </section>
-    <aside class="foot-pane stage-pane">
-      ${map}
-      ${renderLegend(ctx)}
-    </aside>`;
+      <div class="scan-stage">${footMap}</div>
+    </section>`;
 }

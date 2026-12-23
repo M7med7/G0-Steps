@@ -1,7 +1,6 @@
 import type { LocaleStrings } from './types';
 
 export const ar: LocaleStrings = {
-  brandSub: 'محطة الفحص الوقائي للقدم',
   steps: { identify: 'البطاقة', exam: 'الفحص', questions: 'الأسئلة', scan: 'القياس', result: 'النتيجة' },
 
   yes: 'نعم',
@@ -12,6 +11,7 @@ export const ar: LocaleStrings = {
   rightShort: 'يمين',
   back: 'رجوع',
   next: 'التالي',
+  close: 'إغلاق',
   whichFoot: 'أي قدم؟',
   whyWeAsk: 'لماذا نسأل؟',
   yourAnswers: 'إجاباتك',
@@ -82,15 +82,9 @@ export const ar: LocaleStrings = {
 
   scanTitle: 'قف بثبات على المنصة',
   scanLede: 'ضع كل قدم على العلامة المرسومة ولا تتحرك حتى يكتمل القياس.',
-  scanReading: 'جارٍ قراءة المستشعرات… {k} من {total}',
   scanRecording: 'جارٍ التسجيل، ابقَ ثابتًا…',
   scanComplete: 'اكتمل القياس',
-  sensorPressure: 'ضغط القدم · 8 مستشعرات',
-  sensorThermal: 'التصوير الحراري',
-  sensorCamera: 'الكاميرا',
-  notConnected: 'غير متصل في النموذج',
   showResult: 'عرض النتيجة',
-  skipWait: 'تخطي الانتظار',
   retry: 'أعد المحاولة',
   sensorErrors: {
     readFailed: 'تعذّرت قراءة المستشعرات. تأكد من توصيل المنصة ثم أعد المحاولة.',
@@ -103,7 +97,7 @@ export const ar: LocaleStrings = {
     low: { title: 'خطورة منخفضة', summary: 'قدماك بحالة جيدة اليوم. حافظ على العناية اليومية.' },
     moderate: { title: 'خطورة متوسطة', summary: 'توجد علامات تحتاج انتباهًا. اتبع الإرشادات التالية، وعد إلينا إذا ساءت.' },
     high: { title: 'خطورة مرتفعة', summary: 'يُرجى مراجعة الفريق الطبي اليوم.' },
-    urgent: { title: 'إحالة عاجلة تتجاوز التصنيف', summary: 'تحتاج رعاية طبية الآن. سيرافقك المتطوع.' },
+    urgent: { title: 'حالة عاجلة', summary: 'تحتاج رعاية طبية الآن. سيرافقك المتطوع.' },
     incomplete: { title: 'التقييم غير مكتمل', summary: 'لم نتمكن من إكمال فحصك. سيكمله المتطوع أو يعيده.' },
   },
   recommendations: {
@@ -122,7 +116,8 @@ export const ar: LocaleStrings = {
   urgentAlert: 'حالة عاجلة: توقف هنا. سيرتب المتطوع الرعاية الطبية الآن',
   qrNote: 'امسح الرمز لحفظ نتيجتك. لا يحتوي على أي بيانات شخصية.',
   qrLabel: 'رمز النتيجة',
-  provisional: 'فئات مقترحة لم يُتحقق منها سريريًا بعد',
+  details: 'التفاصيل',
+  moreAdvice: 'نصائح أخرى',
   markedAreas: 'المناطق المحددة',
   noMarkedAreas: 'لا توجد مناطق ضغط مرتفع',
   notMeasured: 'لم يُقَس: أُوقف القياس للرعاية العاجلة',
